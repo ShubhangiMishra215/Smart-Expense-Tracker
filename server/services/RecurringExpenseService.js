@@ -34,7 +34,7 @@ export const fetchRecurringExpense = async (userId, status) => {
     throw new AppError("status must be 'all' or 'paused'", 400);
   }
 
-  return RecurringExpense.find(filter);
+  return RecurringExpense.find(filter).sort({ nextDueDate: 1, _id: 1 });
 };
 
 export const removeRecurringExpense = async (userId, ruleId) => {
