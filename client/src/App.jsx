@@ -7,6 +7,7 @@ import { ToastContainer } from "react-toastify";
 import Transactions from "./pages/Transactions";
 import Budgets from "./pages/Budgets";
 import Recurring from "./pages/Recurring";
+import Groups from "./pages/Groups";
 
 const Page = ({ title }) => <h1 className="text-2xl font-bold">{title}</h1>;
 
@@ -21,7 +22,7 @@ const App = () => {
         <Route path="/transactions" element={<Transactions/>} />
         <Route path="/budgets" element={<Budgets/>} />
         <Route path="/recurring" element={<Recurring/>} />
-        <Route path="/groups" element={<Page title="Groups" />} />
+        <Route path="/groups" element={<Groups/>} />
         <Route path="/summary" element={<Page title="AI summary" />} />
       </Route>
     </Routes>

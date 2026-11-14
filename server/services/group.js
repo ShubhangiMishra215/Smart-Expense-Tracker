@@ -224,18 +224,52 @@ export const getSettlementSuggestions = async (groupId, requesterId) => {
 };
 
 export const getUserGroups = async (userId) => {
-  const groups = await Group.find({ members: userId }).sort({ updatedAt: -1 });
+  const groups = await Group.find({ members: userId });
+  const groupIds = groups.map((g) => g._id);
 
-  return Promise.all(
+  const [expenseStats, settlementStats] = await Promise.all([
+    GroupExpense.aggregate([
+      { $match: { group: { $in: groupIds } } },
+      {
+        $group: {
+          _id: "$group",
+          count: { $sum: 1 },
+          last: { $max: "$createdAt" },
+        },
+      },
+    ]),
+    Settlement.aggregate([
+      { $match: { group: { $in: groupIds } } },
+      { $group: { _id: "$group", last: { $max: "$createdAt" } } },
+    ]),
+  ]);
+
+  const expenseMap = new Map(expenseStats.map((s) => [String(s._id), s]));
+  const settlementMap = new Map(settlementStats.map((s) => [String(s._id), s]));
+
+  const result = await Promise.all(
     groups.map(async (group) => {
+      const key = String(group._id);
       const balances = await computeBalances(group);
       const paise = balances.get(String(userId)) ?? 0;
+
+      const dates = [
+        expenseMap.get(key)?.last,
+        settlementMap.get(key)?.last,
+        group.createdAt,
+      ].filter(Boolean);
+      const lastActivity = new Date(Math.max(...dates.map((d) => d.getTime())));
+
       return {
         id: group._id,
         name: group.name,
         memberCount: group.members.length,
+        expenseCount: expenseMap.get(key)?.count ?? 0,
+        lastActivity,
         netBalance: PaiseToRupee(paise),
       };
     }),
   );
+
+  return result.sort((a, b) => b.lastActivity - a.lastActivity);
 };
