@@ -5,6 +5,7 @@ import GroupExpense from "../models/GroupExpense.js";
 import { isMember } from "../utils/isMember.js";
 import Settlement from "../models/Settlement.js";
 import { rupeeToPaise, PaiseToRupee } from "../utils/rupeeConversion.js";
+import { splitEqually } from "../utils/splitEqually.js";
 
 export const addGroup = async (name, creatorId, memberIds = []) => {
   const combined = [creatorId, ...memberIds];
@@ -32,32 +33,66 @@ export const addGroupExpense = async (userId, groupId, data) => {
     throw new AppError("You are not a member of this group", 403);
   }
 
-  if (!isMember(data.payer, group.members)) {
+  const { payer, amount, splitType, participantIds } = data;
+
+  if (!payer || !isMember(payer, group.members)) {
     throw new AppError("Payer is not a member of this group", 400);
   }
 
-  if (!Array.isArray(data.shares) || data.shares.length === 0) {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new AppError("Amount must be a positive number", 400);
+  }
+
+  if (splitType !== undefined && splitType !== "equal") {
+    throw new AppError("Invalid split type", 400);
+  }
+
+  let shares = data.shares;
+
+  if (splitType === "equal") {
+    if (!Array.isArray(participantIds) || participantIds.length === 0) {
+      throw new AppError("Participants are required", 400);
+    }
+
+    if (new Set(participantIds.map(String)).size !== participantIds.length) {
+      throw new AppError("A participant appears more than once", 400);
+    }
+
+    if (!participantIds.every((id) => id && isMember(id, group.members))) {
+      throw new AppError("All participants must be group members", 400);
+    }
+
+    if (rupeeToPaise(amount) < participantIds.length) {
+      throw new AppError("Amount is too small to split", 400);
+    }
+
+    shares = splitEqually(amount, participantIds, payer);
+  }
+
+  if (!Array.isArray(shares) || shares.length === 0) {
     throw new AppError("Shares are required", 400);
   }
 
-  const shareIds = data.shares.map((share) => share.user.toString());
+  if (!shares.every((share) => share?.user)) {
+    throw new AppError("Every share needs a user", 400);
+  }
+
+  const shareIds = shares.map((share) => String(share.user));
   if (new Set(shareIds).size !== shareIds.length) {
     throw new AppError("A user appears more than once in shares", 400);
   }
 
-  for (const share of data.shares) {
-    if (!isMember(share.user, group.members)) {
-      throw new AppError("Everyone in shares must be a group member", 400);
-    }
+  if (!shares.every((share) => isMember(share.user, group.members))) {
+    throw new AppError("Everyone in shares must be a group member", 400);
   }
 
   const expense = new GroupExpense({
     group: groupId,
-    payer: data.payer,
+    payer,
     description: data.description,
     category: data.category,
-    amount: data.amount,
-    shares: data.shares,
+    amount,
+    shares,
     date: data.date,
   });
 
