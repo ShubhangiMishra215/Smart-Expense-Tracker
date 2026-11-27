@@ -4,6 +4,8 @@ import { toast } from "react-toastify";
 import { ArrowRight } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import CreateGroupModal from "../components/CreateGroupModal";
+import GroupExpenseModal from "../components/GroupExpenseModal";
+import GroupDetailsModal from "../components/GroupDetailsModal";
 
 const round = (n) => Math.round(n * 100) / 100;
 const inr = (n) => round(n).toLocaleString("en-IN");
@@ -28,12 +30,13 @@ const Groups = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [groups, setGroups] = useState([]);
-  const [balances, setBalances] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
   const [suggestionsFor, setSuggestionsFor] = useState(null);
   const [suggestionsError, setSuggestionsError] = useState("");
   const { user } = useContext(AuthContext);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isExpenseOpen, setIsExpenseOpen] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState(null);
 
   const currentUserId = user?.id ?? user?._id;
 
@@ -55,15 +58,6 @@ const Groups = () => {
     }
   };
 
-  const getBalances = async (id) => {
-    try {
-      const { data } = await api.get(`/groups/${id}/balances`);
-      setBalances(data.balances);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to fetch balances");
-    }
-  };
-
   const createGroups = async (body) => {
     try {
       const { data } = await api.post("/groups", body);
@@ -80,9 +74,11 @@ const Groups = () => {
     try {
       const { data } = await api.post(`/groups/${id}/expenses`, body);
       toast.success(data.message);
-      await listGroups();
+      listGroups();
+      return true;
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to add expense");
+      return false;
     }
   };
 
@@ -90,36 +86,11 @@ const Groups = () => {
     try {
       const { data } = await api.post(`/groups/${id}/settlements`, body);
       toast.success(data.message);
-      await listGroups();
+      listGroups();
+      return true;
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to add settlement");
-    }
-  };
-
-  const loadAllSuggestions = async (groupList) => {
-    try {
-      setSuggestionsError("");
-      const responses = await Promise.all(
-        groupList.map((g) =>
-          api.get(`/groups/${g.id}/settlements/suggestions`),
-        ),
-      );
-      const merged = responses.flatMap((res, i) =>
-        res.data.result.map((s) => ({
-          ...s,
-          groupId: groupList[i].id,
-          groupName: groupList[i].name,
-        })),
-      );
-      setSuggestions(merged);
-    } catch (error) {
-      const message =
-        error.response?.data?.message || "Failed to fetch suggestions";
-      setSuggestions([]);
-      setSuggestionsError(message);
-      toast.error(message);
-    } finally {
-      setSuggestionsFor(groupList);
+      return false;
     }
   };
 
@@ -128,8 +99,39 @@ const Groups = () => {
   }, []);
 
   useEffect(() => {
-    if (groups.length > 0) loadAllSuggestions(groups);
-    else setSuggestions([]);
+    let ignore = false;
+
+    const loadSuggestions = async () => {
+      try {
+        setSuggestionsError("");
+        const responses = await Promise.all(
+          groups.map((g) => api.get(`/groups/${g.id}/settlements/suggestions`)),
+        );
+        if (ignore) return;
+        setSuggestions(
+          responses.flatMap((res, i) =>
+            res.data.result.map((s) => ({
+              ...s,
+              groupId: groups[i].id,
+              groupName: groups[i].name,
+            })),
+          ),
+        );
+        setSuggestionsFor(groups);
+      } catch (error) {
+        if (ignore) return;
+        setSuggestions([]);
+        setSuggestionsError(
+          error.response?.data?.message || "Failed to fetch suggestions",
+        );
+        setSuggestionsFor(groups);
+      }
+    };
+
+    loadSuggestions();
+    return () => {
+      ignore = true;
+    };
   }, [groups]);
 
   const owedGroups = groups.filter((g) => g.netBalance > 0);
@@ -143,6 +145,7 @@ const Groups = () => {
   const totalMembers = groups.reduce((sum, g) => sum + g.memberCount, 0);
 
   const loadFailed = error && groups.length === 0;
+  const initialLoading = loading && groups.length === 0;
 
   return (
     <div>
@@ -166,13 +169,17 @@ const Groups = () => {
           </p>
         </div>
 
-        <button className="bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition">
+        <button
+          onClick={() => setIsExpenseOpen(true)}
+          disabled={groups.length === 0}
+          className="bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition disabled:opacity-60"
+        >
           + Add expense
         </button>
       </div>
 
       {/* Summary cards */}
-      {!loading && !loadFailed && (
+      {!initialLoading && !loadFailed && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <div className="bg-[#151522] border border-white/5 rounded-2xl p-6">
             <p className="text-sm text-gray-400">You're owed</p>
@@ -231,7 +238,7 @@ const Groups = () => {
         </div>
       )}
 
-      {loading ? (
+      {initialLoading ? (
         <div className="bg-[#151522] border border-white/5 rounded-2xl flex flex-col items-center justify-center py-20">
           <div className="w-8 h-8 border-2 border-[#9587FF] border-t-transparent rounded-full animate-spin" />
           <p className="text-gray-500 text-sm mt-4">Loading groups...</p>
@@ -252,7 +259,10 @@ const Groups = () => {
           <p className="text-gray-500 text-sm mt-2">
             Create your first group to start splitting expenses.
           </p>
-          <button className="mt-5 bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition">
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            className="mt-5 bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition"
+          >
             + Create group
           </button>
         </div>
@@ -324,7 +334,10 @@ const Groups = () => {
                       </td>
 
                       <td className="px-6 py-4 text-right">
-                        <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-sm text-gray-300 hover:bg-white/5 transition">
+                        <button
+                          onClick={() => setSelectedGroup(group)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-sm text-gray-300 hover:bg-white/5 transition"
+                        >
                           Open <ArrowRight size={15} />
                         </button>
                       </td>
@@ -399,12 +412,31 @@ const Groups = () => {
           </div>
         </>
       )}
+
       <CreateGroupModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onCreate={createGroups}
         currentUserId={currentUserId}
       />
+
+      {isExpenseOpen && (
+        <GroupExpenseModal
+          groups={groups}
+          currentUserId={currentUserId}
+          onClose={() => setIsExpenseOpen(false)}
+          onAdd={addGroupExpense}
+        />
+      )}
+
+      {selectedGroup && (
+        <GroupDetailsModal
+          group={selectedGroup}
+          currentUserId={currentUserId}
+          onClose={() => setSelectedGroup(null)}
+          onSettle={addSettlement}
+        />
+      )}
     </div>
   );
 };
