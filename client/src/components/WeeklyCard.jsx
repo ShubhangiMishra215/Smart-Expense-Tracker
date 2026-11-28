@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import api from "../utils/api";
-
-const card = "bg-[#131320] border border-white/10 rounded-2xl p-6";
+import ErrorMessage from "./ErrorMessage";
 
 const formatRupees = (n) =>
   `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -10,13 +9,13 @@ const formatRupees = (n) =>
 const WeeklyChange = ({ percent }) => {
   if (percent === null) {
     return (
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-muted">
         No spending in the previous 7 days to compare
       </p>
     );
   }
   if (percent === 0) {
-    return <p className="text-sm text-gray-400">No change</p>;
+    return <p className="text-sm text-muted">No change</p>;
   }
 
   const increased = percent > 0;
@@ -26,13 +25,13 @@ const WeeklyChange = ({ percent }) => {
     <p className="flex items-center gap-1 text-sm">
       <span
         className={`flex items-center gap-1 font-bold ${
-          increased ? "text-red-300" : "text-emerald-300"
+          increased ? "text-danger" : "text-success"
         }`}
       >
         <Icon size={14} />
         {Math.abs(percent)}%
       </span>
-      <span className="text-gray-400">
+      <span className="text-muted">
         {increased ? "higher" : "lower"} than the previous 7 days
       </span>
     </p>
@@ -71,20 +70,13 @@ const WeeklyCard = ({ className = "" }) => {
 
   let content;
   if (loading) {
-    content = <p className="py-6 text-gray-400">Loading…</p>;
+    content = <p className="state-text">Loading…</p>;
   } else if (error || !weekly) {
     content = (
-      <div className="py-6">
-        <p className="text-sm text-red-300">
-          {error || "No weekly data found"}
-        </p>
-        <button
-          onClick={getWeeklyComparison}
-          className="mt-3 px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold"
-        >
-          Try again
-        </button>
-      </div>
+      <ErrorMessage
+        message={error || "No weekly data found"}
+        onRetry={getWeeklyComparison}
+      />
     );
   } else {
     content = (
@@ -96,12 +88,12 @@ const WeeklyCard = ({ className = "" }) => {
 
         <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-[#8B7CFF] transition-all duration-500"
+            className="h-full rounded-full bg-accent transition-all duration-500"
             style={{ width: `${barWidth}%` }}
           />
         </div>
 
-        <div className="mt-3 flex justify-between gap-3 text-xs text-gray-400">
+        <div className="mt-3 flex justify-between gap-3 text-xs text-muted">
           <span>Previous 7 days · {formatRupees(previousTotal)}</span>
           <span className="text-right">
             Last 7 days · {formatRupees(currentTotal)}
@@ -112,9 +104,9 @@ const WeeklyCard = ({ className = "" }) => {
   }
 
   return (
-    <section className={`${card} ${className}`}>
-      <h2 className="text-lg font-bold">Weekly comparison</h2>
-      <p className="text-sm text-gray-400">
+    <section className={`panel ${className}`}>
+      <h2 className="panel-title">Weekly comparison</h2>
+      <p className="panel-subtitle">
         Last 7 days vs previous 7 days, excluding today
       </p>
       {content}

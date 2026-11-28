@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api from "../utils/api";
+import ErrorMessage from "./ErrorMessage";
 import { getCategoryColor } from "../constants/categories";
-
-const card = "bg-[#131320] border border-white/10 rounded-2xl p-6";
 
 const formatRupees = (n) =>
   `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -33,21 +32,11 @@ const CategoryBreakdown = () => {
 
   let content;
   if (loading) {
-    content = <p className="py-6 text-gray-400">Loading…</p>;
+    content = <p className="state-text">Loading…</p>;
   } else if (error) {
-    content = (
-      <div className="py-6">
-        <p className="text-sm text-red-300">{error}</p>
-        <button
-          onClick={getExpenseByCategory}
-          className="mt-3 px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold"
-        >
-          Try again
-        </button>
-      </div>
-    );
+    content = <ErrorMessage message={error} onRetry={getExpenseByCategory} />;
   } else if (expense.length === 0) {
-    content = <p className="py-6 text-gray-400">No spending this month.</p>;
+    content = <p className="state-text">No spending this month.</p>;
   } else {
     content = (
       <div className="mt-6 space-y-5">
@@ -80,9 +69,9 @@ const CategoryBreakdown = () => {
   }
 
   return (
-    <section className={card}>
-      <h2 className="text-lg font-bold">Spending by category</h2>
-      <p className="text-sm text-gray-400">{month} so far</p>
+    <section className="panel">
+      <h2 className="panel-title">Spending by category</h2>
+      <p className="panel-subtitle">{month} so far</p>
       {content}
     </section>
   );

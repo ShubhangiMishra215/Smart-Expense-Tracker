@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import api from "../utils/api";
+import ErrorMessage from "./ErrorMessage";
 
-const TOP_K = 5;
-const card = "bg-[#131320] border border-white/10 rounded-2xl p-6";
+const TOP_K = 3;
 
 const formatRupees = (n) =>
   `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -47,38 +47,26 @@ const TopExpensesCard = ({ className = "" }) => {
 
   let content;
   if (loading) {
-    content = <p className="py-6 text-gray-400">Loading…</p>;
+    content = <p className="state-text">Loading…</p>;
   } else if (error) {
-    content = (
-      <div className="py-6">
-        <p className="text-sm text-red-300">{error}</p>
-        <button
-          onClick={getTopExpenses}
-          className="mt-3 px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold"
-        >
-          Try again
-        </button>
-      </div>
-    );
+    content = <ErrorMessage message={error} onRetry={getTopExpenses} />;
   } else if (expenses.length === 0) {
-    content = (
-      <p className="py-6 text-gray-400">No expenses recorded this month.</p>
-    );
+    content = <p className="state-text">No expenses recorded this month.</p>;
   } else {
     content = expenses.map((item, index) => (
       <div
         key={item._id}
-        className="flex items-center justify-between gap-4 border-b border-white/5 py-4 last:border-b-0"
+        className="flex items-center justify-between gap-4 border-b border-line-soft py-4 last:border-b-0"
       >
         <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#8B7CFF]/15 text-sm font-bold text-[#B7ADFF]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-sm font-bold text-accent-soft">
             {index + 1}
           </div>
           <div className="min-w-0">
             <p className="truncate font-semibold">
               {item.description || item.category}
             </p>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted">
               {item.category} · {formatDate(item.date)}
             </p>
           </div>
@@ -91,15 +79,15 @@ const TopExpensesCard = ({ className = "" }) => {
   }
 
   return (
-    <section className={`${card} ${className}`}>
+    <section className={`panel ${className}`}>
       <div className="mb-2 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold">Top expenses</h2>
-          <p className="text-sm text-gray-400">
+          <h2 className="panel-title">Top expenses</h2>
+          <p className="panel-subtitle">
             Your highest individual transactions this month
           </p>
         </div>
-        <span className="shrink-0 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-400">
+        <span className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs text-muted">
           Top {TOP_K}
         </span>
       </div>

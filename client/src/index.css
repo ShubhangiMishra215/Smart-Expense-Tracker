@@ -30,3 +30,48 @@
   --color-success: #7fd3cf;
   --color-warning: #f0a35e;
 }
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Shared Moneta styles */
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5;
+  }
+
+  .eyebrow {
+    @apply mb-1.5 text-xs text-muted;
+  }
+
+  .page-title {
+    @apply text-[23px] font-bold tracking-tight md:text-[27px];
+  }
+
+  .page-intro {
+    @apply mt-2 text-sm text-muted;
+  }
+
+  .btn-primary {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-bold text-accent-ink transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-line bg-hover px-4 text-sm font-semibold text-ink transition hover:bg-nav-active disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .field {
+    @apply h-11 w-full rounded-[10px] border border-line bg-input px-3 text-base text-ink outline-none transition placeholder:text-muted/60 focus:border-accent disabled:opacity-60 md:text-sm;
+  }
+}

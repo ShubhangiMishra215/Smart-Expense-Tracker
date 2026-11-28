@@ -1,65 +1,76 @@
-import { useContext } from "react";
-import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard, Receipt, TrendingUp, Repeat, Users, Sparkles,
-} from "lucide-react";
-import { AuthContext } from "../context/AuthContext";
-
-const links = [
-  { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/transactions", label: "Transactions", icon: Receipt },
-  { to: "/budgets", label: "Budgets", icon: TrendingUp },
-  { to: "/recurring", label: "Recurring", icon: Repeat },
-  { to: "/groups", label: "Groups", icon: Users },
-  { to: "/summary", label: "AI Insights", icon: Sparkles },
-];
-
-const getInitials = (name = "") =>
-  name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-
-const Sidebar = () => {
+const Sidebar = ({ isOpen, onClose }) => {
   const { user, logout } = useContext(AuthContext);
 
   return (
-    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-1 border-r border-line-soft bg-sidebar px-4 py-6">
-      <div className="flex items-center gap-2.5 px-3 pb-6 text-xl font-bold tracking-tight">
-        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-accent text-[#100d25]">
-          <TrendingUp size={18} strokeWidth={2.4} />
-        </span>
-        moneta
-      </div>
+    <>
+      {/* Dark overlay behind the open menu on phones */}
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-30 bg-black/60 md:hidden"
+        />
+      )}
 
-      {links.map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm ${
-              isActive
-                ? "bg-nav-active font-semibold text-nav-active-ink"
-                : "font-medium text-muted hover:text-ink"
-            }`
-          }
-        >
-          <Icon size={18} strokeWidth={1.8} />
-          {label}
-        </NavLink>
-      ))}
-
-      <div className="mt-auto flex items-center gap-2.5 border-t border-line-soft px-2 pt-4">
-        <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#cdb4e0] text-[13px] font-bold text-[#21141b]">
-          {getInitials(user?.name)}
-        </span>
-        <div className="min-w-0">
-          <div className="truncate text-[13px] font-semibold">{user?.name}</div>
-          <button onClick={logout} className="text-xs text-muted hover:text-ink">
-            Log out
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-[248px] shrink-0 flex-col overflow-y-auto border-r border-line-soft bg-sidebar px-4 pb-4 pt-6 transition-all duration-200 md:visible md:sticky md:top-0 md:w-[218px] md:translate-x-0 xl:w-[248px] ${
+          isOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between pb-6 pl-3">
+          <div className="flex items-center gap-2.5 text-[19px] font-bold tracking-tight">
+            <span className="grid h-[34px] w-[34px] place-items-center rounded-[11px] bg-linear-to-br from-[#a69bff] to-[#6c5ce7] text-accent-ink shadow-lg shadow-accent/25">
+              <TrendingUp size={20} strokeWidth={2.4} />
+            </span>
+            <span>
+              moneta<span className="text-accent">.</span>
+            </span>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close menu"
+            className="p-2 text-muted md:hidden"
+          >
+            <X size={18} />
           </button>
         </div>
-      </div>
-    </aside>
+
+        <p className="px-3 pb-2.5 text-[10px] font-bold tracking-[1.4px] text-muted/60">
+          WORKSPACE
+        </p>
+
+        <nav className="grid gap-1.5">
+          {links.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13px] transition ${
+                  isActive
+                    ? "bg-nav-active font-semibold text-nav-active-ink shadow-[inset_2px_0_var(--color-accent)]"
+                    : "font-medium text-muted hover:bg-hover hover:text-ink"
+                }`
+              }
+            >
+              <Icon size={17} strokeWidth={1.8} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mt-auto flex items-center gap-2.5 border-t border-line-soft px-2 pt-4">
+          <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-linear-to-br from-[#e7b8a5] to-[#986c82] text-[11px] font-extrabold text-[#21141b]">
+            {getInitials(user?.name)}
+          </span>
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold">{user?.name}</div>
+            <button onClick={logout} className="text-xs text-muted hover:text-ink">
+              Log out
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
-
-export default Sidebar;

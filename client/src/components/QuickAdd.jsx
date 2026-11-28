@@ -4,9 +4,6 @@ import api from "../utils/api";
 import { toast } from "react-toastify";
 import { CATEGORY_NAMES, getCategoryColor } from "../constants/categories";
 
-const inputCls =
-  "h-11 w-full rounded-[10px] border border-line bg-input px-3 text-[15px] text-ink outline-none focus:border-accent [color-scheme:dark]";
-
 const formatDate = (d) =>
   new Date(d).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -117,13 +114,10 @@ const QuickAdd = () => {
     setDraft((prev) => ({ ...prev, [field]: e.target.value }));
 
   return (
-    <section
-      aria-label="Quick add"
-      className="flex flex-col gap-4 rounded-[18px] border border-line bg-card p-6 text-ink"
-    >
+    <section aria-label="Quick add" className="panel flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">Quick add</h2>
-        <span className="text-[13px] text-muted">
+        <h2 className="panel-title">Quick add</h2>
+        <span className="text-xs text-muted">
           Type it the way you'd say it, or scan a receipt
         </span>
       </div>
@@ -144,16 +138,12 @@ const QuickAdd = () => {
             onKeyDown={(e) => e.key === "Enter" && !busy && parseHandler()}
             disabled={busy}
             placeholder="Paid 450 for dinner yesterday"
-            className="h-[52px] w-full rounded-xl border border-accent bg-input px-4 text-base text-ink outline-none placeholder:text-muted/60 disabled:opacity-60"
+            className="field"
           />
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <button
-            onClick={parseHandler}
-            disabled={busy}
-            className="h-[52px] cursor-pointer rounded-xl bg-accent px-6 text-[15px] font-bold text-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
-          >
+        <div className="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto">
+          <button onClick={parseHandler} disabled={busy} className="btn-primary">
             {loading ? "Parsing" : "Parse"}
           </button>
 
@@ -167,7 +157,7 @@ const QuickAdd = () => {
           <button
             onClick={() => fileRef.current.click()}
             disabled={busy}
-            className="flex h-[52px] cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-hover px-5 text-[15px] font-semibold text-ink hover:bg-nav-active disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-secondary"
           >
             <ScanLine size={18} aria-hidden="true" />
             Scan receipt
@@ -217,19 +207,19 @@ const QuickAdd = () => {
           >
             {isEditing ? (
               <>
-                <div className="grid flex-1 basis-80 grid-cols-2 gap-3">
+                <div className="grid flex-1 basis-80 grid-cols-1 gap-3 sm:grid-cols-2">
                   <input
                     type="number"
                     aria-label="Amount"
                     value={draft.amount}
                     onChange={setField("amount")}
-                    className={inputCls}
+                    className="field"
                   />
                   <select
                     aria-label="Category"
                     value={draft.category}
                     onChange={setField("category")}
-                    className={inputCls}
+                    className="field"
                   >
                     {CATEGORY_NAMES.map((c) => (
                       <option key={c} value={c}>
@@ -242,34 +232,31 @@ const QuickAdd = () => {
                     aria-label="Date"
                     value={draft.date}
                     onChange={setField("date")}
-                    className={inputCls}
+                    className="field"
                   />
                   <input
                     type="text"
                     aria-label="Description"
                     value={draft.description}
                     onChange={setField("description")}
-                    className={inputCls}
+                    className="field"
                   />
                 </div>
                 <div className="flex gap-2.5">
                   <button
                     onClick={() => setEditingId(null)}
-                    className="h-11 cursor-pointer rounded-[10px] border border-line px-[18px] text-sm font-semibold text-ink hover:bg-hover"
+                    className="btn-secondary"
                   >
                     Cancel
                   </button>
-                  <button
-                    onClick={saveEdit}
-                    className="h-11 cursor-pointer rounded-[10px] bg-accent px-5 text-sm font-bold text-accent-ink"
-                  >
+                  <button onClick={saveEdit} className="btn-primary">
                     Save
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <div className="flex flex-wrap items-center gap-6">
+                <div className="grid w-full grid-cols-2 gap-4 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-6">
                   <div>
                     <div className="text-xs text-muted">Amount</div>
                     <div className="text-[22px] font-bold tracking-tight">
@@ -291,13 +278,13 @@ const QuickAdd = () => {
                   </div>
                   <div>
                     <div className="text-xs text-muted">Date</div>
-                    <div className="text-[15px] font-semibold">
+                    <div className="text-sm font-semibold">
                       {formatDate(expense.date)}
                     </div>
                   </div>
                   <div>
                     <div className="text-xs text-muted">Description</div>
-                    <div className="text-[15px] font-semibold">
+                    <div className="break-words text-sm font-semibold">
                       {expense.description}
                     </div>
                   </div>

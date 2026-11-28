@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../utils/api";
+import ErrorMessage from "./ErrorMessage";
 import { getCategoryColor } from "../constants/categories";
 
-const card = "bg-[#131320] border border-white/10 rounded-2xl p-6";
 const MAX_ROWS = 4;
 
 const STATUS_STYLES = {
-  ok: { bar: null, text: "text-gray-400", message: null },
+  ok: { bar: null, text: "text-muted", message: null },
   warning: {
-    bar: "#F59E5B",
-    text: "text-orange-400",
+    bar: "var(--color-warning)",
+    text: "text-warning",
     message: "Almost at your limit",
   },
-  exceeded: { bar: "#F87171", text: "text-red-400", message: "Over budget" },
+  exceeded: {
+    bar: "var(--color-danger)",
+    text: "text-danger",
+    message: "Over budget",
+  },
 };
 
 const formatRupees = (n) =>
@@ -50,21 +54,11 @@ const BudgetsCard = () => {
 
   let content;
   if (loading) {
-    content = <p className="py-6 text-gray-400">Loading…</p>;
+    content = <p className="state-text">Loading…</p>;
   } else if (error) {
-    content = (
-      <div className="py-6">
-        <p className="text-sm text-red-300">{error}</p>
-        <button
-          onClick={getBudgetStatus}
-          className="mt-3 px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold"
-        >
-          Try again
-        </button>
-      </div>
-    );
+    content = <ErrorMessage message={error} onRetry={getBudgetStatus} />;
   } else if (statuses.length === 0) {
-    content = <p className="py-6 text-gray-400">No budgets set yet.</p>;
+    content = <p className="state-text">No budgets set yet.</p>;
   } else {
     content = (
       <div className="mt-6 space-y-5">
@@ -77,7 +71,7 @@ const BudgetsCard = () => {
             <div key={item.category}>
               <div className="flex items-center justify-between gap-4 text-sm">
                 <span className="font-semibold">{item.category}</span>
-                <span className="text-right text-gray-400">
+                <span className="text-right text-muted">
                   {formatRupees(item.spent)} of {formatRupees(item.limit)}
                 </span>
               </div>
@@ -100,16 +94,13 @@ const BudgetsCard = () => {
   }
 
   return (
-    <section className={card}>
+    <section className="panel">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold">Budgets</h2>
-          <p className="text-sm text-gray-400">{month} so far</p>
+          <h2 className="panel-title">Budgets</h2>
+          <p className="panel-subtitle">{month} so far</p>
         </div>
-        <Link
-          to="/budgets"
-          className="shrink-0 text-sm text-[#9587FF] transition hover:text-white"
-        >
+        <Link to="/budgets" className="panel-link">
           Manage
         </Link>
       </div>
