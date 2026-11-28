@@ -3,6 +3,10 @@ import QuickAdd from "../components/QuickAdd";
 import AddExpenseModal from "../components/AddExpenseModal";
 import { AuthContext } from "../context/AuthContext";
 import Category from "../components/Category";
+import RecentExpenses from "../components/RecentExpenses";
+import BudgetsCard from "../components/BudgetsCard";
+import WeeklyCard from "../components/WeeklyCard";
+import TopExpensesCard from "../components/TopExpensesCard";
 
 const Overview = () => {
   const { user } = useContext(AuthContext);
@@ -36,8 +40,12 @@ const Overview = () => {
       </header>
       <AddExpenseModal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} />
       <QuickAdd />
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <WeeklyCard/>
+        <BudgetsCard/>
+        <TopExpensesCard/>
         <Category/>
+        <RecentExpenses/>
       </div>
     </>
   );
