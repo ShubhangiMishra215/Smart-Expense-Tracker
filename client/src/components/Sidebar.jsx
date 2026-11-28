@@ -11,7 +11,7 @@ const links = [
   { to: "/budgets", label: "Budgets", icon: TrendingUp },
   { to: "/recurring", label: "Recurring", icon: Repeat },
   { to: "/groups", label: "Groups", icon: Users },
-  { to: "/summary", label: "AI summary", icon: Sparkles },
+  { to: "/summary", label: "AI Insights", icon: Sparkles },
 ];
 
 const getInitials = (name = "") =>

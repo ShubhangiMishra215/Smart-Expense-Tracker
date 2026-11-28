@@ -8,6 +8,7 @@ import Transactions from "./pages/Transactions";
 import Budgets from "./pages/Budgets";
 import Recurring from "./pages/Recurring";
 import Groups from "./pages/Groups";
+import AIInsights from "./pages/AIInsights";
 
 const Page = ({ title }) => <h1 className="text-2xl font-bold">{title}</h1>;
 
@@ -23,7 +24,7 @@ const App = () => {
         <Route path="/budgets" element={<Budgets/>} />
         <Route path="/recurring" element={<Recurring/>} />
         <Route path="/groups" element={<Groups/>} />
-        <Route path="/summary" element={<Page title="AI summary" />} />
+        <Route path="/summary" element={<AIInsights/>} />
       </Route>
     </Routes>
   );

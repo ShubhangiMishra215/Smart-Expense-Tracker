@@ -3,7 +3,7 @@ import Expense from "../models/Expense.js";
 import { getWindowBoundaries } from "../utils/getWindowBoundaries.js";
 import { getMonthlyExpense } from "./budgetServices.js";
 import MinHeap from "../utils/MinHeap.js";
-import { fetchExpenses } from "./expenseServices.js";
+
 import { generateSummaryData } from "./aiParserService.js";
 
 export const getTotalSpend = async (userId, startDate, endDate) => {
@@ -57,71 +57,65 @@ export const getExpenseByCategory = async (userId) => {
   }));
 
   expenseList.sort((a, b) => b.amount - a.amount);
-  return {total,breakdown:expenseList};
+  return { total, breakdown: expenseList };
 };
 
-export const getTopK = async(userId,k,startDate,nextStart)=>{
-  if(k<=0) return [];
-  const expense = await Expense.find(
-    {
-      
-        user:userId,
-        date: { $gte: startDate, $lt: nextStart },
-    },
-    
-  )
+export const getTopK = async (userId, k, startDate, nextStart) => {
+  if (k <= 0) return [];
+  const expense = await Expense.find({
+    user: userId,
+    date: { $gte: startDate, $lt: nextStart },
+  });
   const heap = new MinHeap();
-  expense.forEach((exp)=>{
-    
-    if(heap.size()<k){
+  expense.forEach((exp) => {
+    if (heap.size() < k) {
       heap.push(exp);
-    }
-    else if(exp.amount > heap.peek().amount){
+    } else if (exp.amount > heap.peek().amount) {
       heap.pop();
       heap.push(exp);
     }
-  })
+  });
   return heap.toArray().sort((a, b) => b.amount - a.amount);
-}
+};
 
-export const getMonthlyData = async(userId, month, year)=>{
-  const startDate = new Date(year,month-1,1);
-  const nextStart = new Date(year,month,1);
-  const endDate = new Date(nextStart.getTime()-1);
+export const getMonthlyData = async (userId, month, year) => {
+  const startDate = new Date(year, month - 1, 1);
+  const nextStart = new Date(year, month, 1);
 
-  const prevStart = new Date(year,month-2,1);
-  
-  const expenses = await fetchExpenses(userId, {filter: "custom", startDate, endDate});
-  const prevTotal = await getTotalSpend(userId,prevStart,startDate);
+  const prevStart = new Date(year, month - 2, 1);
+
+  const expenses = await Expense.find({
+    user: userId,
+    date: { $gte: startDate, $lt: nextStart },
+  });
+  const prevTotal = await getTotalSpend(userId, prevStart, startDate);
 
   let total = 0;
   const catMap = new Map();
-  expenses.forEach((exp)=>{
-    total+=exp.amount;
-    catMap.set(exp.category,(catMap.get(exp.category) || 0) + exp.amount);
-  })
-  
+  expenses.forEach((exp) => {
+    total += exp.amount;
+    catMap.set(exp.category, (catMap.get(exp.category) || 0) + exp.amount);
+  });
 
   const breakdown = Array.from(catMap, ([category, amount]) => ({
     category,
     amount,
-    percentage: total===0 ? 0 : Number(((amount / total) * 100).toFixed(1)),
+    percentage: total === 0 ? 0 : Number(((amount / total) * 100).toFixed(1)),
   }));
   breakdown.sort((a, b) => b.amount - a.amount);
 
-  const top = await getTopK(userId,5,startDate,nextStart);  
-  const topExpenses = top.map((e)=>({
-    category:e.category,
+  const top = await getTopK(userId, 5, startDate, nextStart);
+  const topExpenses = top.map((e) => ({
+    category: e.category,
     description: e.description,
-    amount : e.amount
-  }))
+    amount: e.amount,
+  }));
 
-  return {month,year,total,prevTotal,breakdown,topExpenses};
+  return { month, year, total, prevTotal, breakdown, topExpenses };
+};
 
-}
-
-export const getMonthlySummary = async(userId,month,year)=>{
-  const data = await getMonthlyData(userId, month,year);
+export const getMonthlySummary = async (userId, month, year) => {
+  const data = await getMonthlyData(userId, month, year);
   if (data.total === 0) {
     return { summary: "No expenses recorded for this month.", tips: [], data };
   }
