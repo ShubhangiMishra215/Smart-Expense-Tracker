@@ -1,11 +1,13 @@
 import React, { useContext, useState, useEffect } from "react";
 import api from "../utils/api";
 import { toast } from "react-toastify";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import CreateGroupModal from "../components/CreateGroupModal";
 import GroupExpenseModal from "../components/GroupExpenseModal";
 import GroupDetailsModal from "../components/GroupDetailsModal";
+import PageHeader from "../components/PageHeader";
+import ErrorMessage from "../components/ErrorMessage";
 
 const round = (n) => Math.round(n * 100) / 100;
 const inr = (n) => round(n).toLocaleString("en-IN");
@@ -147,270 +149,200 @@ const Groups = () => {
   const loadFailed = error && groups.length === 0;
   const initialLoading = loading && groups.length === 0;
 
-  return (
-    <div>
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <p className="text-[13px] text-gray-400 mb-1">
-            {new Date().toLocaleDateString("en-IN", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Groups & shared expenses
-          </h1>
-          <p className="text-gray-400 mt-5 text-sm">
-            Split shared expenses, keep balances fair and settle up with fewer
-            payments.
-          </p>
-        </div>
+    const netText =
+    netBalance > 0
+      ? "You're owed more"
+      : netBalance < 0
+        ? "You owe more"
+        : oweGroups.length > 0
+          ? "Evenly balanced"
+          : "All settled up";
 
+  const summary = [
+    {
+      label: "You're owed",
+      value: `₹${inr(totalOwed)}`,
+      valueCls: "text-success",
+      note: `From ${owedGroups.length} groups`,
+    },
+    {
+      label: "You owe",
+      value: `₹${inr(totalOwe)}`,
+      valueCls: "text-warning",
+      note: `Across ${oweGroups.length} groups`,
+    },
+    {
+      label: "Net balance",
+      value: `${netBalance > 0 ? "+" : netBalance < 0 ? "−" : ""}₹${inr(Math.abs(netBalance))}`,
+      note: netText,
+    },
+    {
+      label: "Active groups",
+      value: groups.length,
+      note: `${totalMembers} memberships total`,
+    },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        title="Groups & shared expenses"
+        intro="Split shared expenses, keep balances fair and settle up with fewer payments."
+      >
         <button
           onClick={() => setIsExpenseOpen(true)}
           disabled={groups.length === 0}
-          className="bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition disabled:opacity-60"
+          className="btn-primary"
         >
-          + Add expense
+          <Plus size={16} strokeWidth={2.4} />
+          Add expense
         </button>
-      </div>
+      </PageHeader>
 
-      {/* Summary cards */}
       {!initialLoading && !loadFailed && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-          <div className="bg-[#151522] border border-white/5 rounded-2xl p-6">
-            <p className="text-sm text-gray-400">You're owed</p>
-            <p className="text-3xl font-bold text-emerald-400 mt-4">
-              ₹{inr(totalOwed)}
-            </p>
-            <p className="text-xs text-gray-500 mt-2">
-              From {owedGroups.length} groups
-            </p>
-          </div>
-
-          <div className="bg-[#151522] border border-white/5 rounded-2xl p-6">
-            <p className="text-sm text-gray-400">You owe</p>
-            <p className="text-3xl font-bold text-orange-300 mt-4">
-              ₹{inr(totalOwe)}
-            </p>
-            <p className="text-xs text-gray-500 mt-2">
-              Across {oweGroups.length} groups
-            </p>
-          </div>
-
-          <div className="bg-[#151522] border border-white/5 rounded-2xl p-6">
-            <p className="text-sm text-gray-400">Net balance</p>
-            <p className="text-3xl font-bold text-white mt-4">
-              {netBalance > 0 ? "+" : netBalance < 0 ? "−" : ""}₹
-              {inr(Math.abs(netBalance))}
-            </p>
-            <p
-              className={`text-xs font-medium mt-2 ${
-                netBalance > 0
-                  ? "text-emerald-400"
-                  : netBalance < 0
-                    ? "text-orange-300"
-                    : "text-gray-500"
-              }`}
-            >
-              {netBalance > 0
-                ? "You're owed more"
-                : netBalance < 0
-                  ? "You owe more"
-                  : oweGroups.length > 0
-                    ? "Evenly balanced"
-                    : "All settled up"}
-            </p>
-          </div>
-
-          <div className="bg-[#151522] border border-white/5 rounded-2xl p-6">
-            <p className="text-sm text-gray-400">Active groups</p>
-            <p className="text-3xl font-bold text-white mt-4">
-              {groups.length}
-            </p>
-            <p className="text-xs text-gray-500 mt-2">
-              {totalMembers} memberships total
-            </p>
-          </div>
+        <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {summary.map((card) => (
+            <section key={card.label} className="panel">
+              <p className="text-sm text-muted">{card.label}</p>
+              <p className={`mt-3 break-words text-2xl font-bold ${card.valueCls || ""}`}>
+                {card.value}
+              </p>
+              <p className="mt-2 text-xs text-muted">{card.note}</p>
+            </section>
+          ))}
         </div>
       )}
 
       {initialLoading ? (
-        <div className="bg-[#151522] border border-white/5 rounded-2xl flex flex-col items-center justify-center py-20">
-          <div className="w-8 h-8 border-2 border-[#9587FF] border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-500 text-sm mt-4">Loading groups...</p>
-        </div>
+        <section className="panel">
+          <p className="state-text">Loading…</p>
+        </section>
       ) : loadFailed ? (
-        <div className="bg-[#151522] border border-white/5 rounded-2xl py-20 px-4 text-center">
-          <p className="text-gray-400 text-sm">{error}</p>
-          <button
-            onClick={listGroups}
-            className="mt-5 bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition"
-          >
-            Retry
-          </button>
-        </div>
+        <section className="panel text-center">
+          <ErrorMessage message={error} onRetry={listGroups} />
+        </section>
       ) : groups.length === 0 ? (
-        <div className="bg-[#151522] border border-white/5 rounded-2xl py-20 px-4 text-center">
-          <h3 className="font-semibold text-lg">No groups yet</h3>
-          <p className="text-gray-500 text-sm mt-2">
-            Create your first group to start splitting expenses.
+        <section className="panel text-center">
+          <p className="state-text">
+            No groups yet. Create your first group to start splitting expenses.
           </p>
-          <button
-            onClick={() => setIsCreateOpen(true)}
-            className="mt-5 bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition"
-          >
-            + Create group
+          <button onClick={() => setIsCreateOpen(true)} className="btn-primary mb-4">
+            <Plus size={16} />
+            Create group
           </button>
-        </div>
+        </section>
       ) : (
-        <>
+        <div className="grid gap-4">
           {/* Your groups */}
-          <div className="bg-[#151522] border border-white/5 rounded-2xl overflow-hidden mb-6">
-            <div className="flex items-center justify-between gap-4 px-6 py-5">
+          <section className="panel">
+            <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">Your groups</h2>
-                <p className="text-sm text-gray-400 mt-1">
-                  Shared spending and member balances
-                </p>
+                <h2 className="panel-title">Your groups</h2>
+                <p className="panel-subtitle">Shared spending and member balances</p>
               </div>
-              <button
-                onClick={() => setIsCreateOpen(true)}
-                className="bg-[#9587FF] hover:bg-[#a69bff] px-5 py-3 rounded-xl text-sm font-semibold transition"
-              >
-                + Create group
+              <button onClick={() => setIsCreateOpen(true)} className="btn-secondary">
+                <Plus size={16} />
+                Create group
               </button>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left">
-                <tbody>
-                  {groups.map((group) => (
-                    <tr
-                      key={group.id}
-                      className="border-t border-white/5 hover:bg-white/[0.02] transition"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 text-[#9587FF] bg-[#9587FF]/15">
-                            {initials(group.name)}
-                          </div>
-                          <div>
-                            <p className="font-semibold text-gray-100">
-                              {group.name}
-                            </p>
-                            <p className="text-xs text-gray-500 mt-0.5">
-                              {group.memberCount} members · {group.expenseCount}{" "}
-                              expenses · Updated{" "}
-                              {formatDate(group.lastActivity)}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
+            {groups.map((group) => (
+              <div
+                key={group.id}
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft py-4 last:border-b-0 last:pb-0"
+              >
+                <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-sm font-bold text-accent">
+                    {initials(group.name)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{group.name}</p>
+                    <p className="text-xs text-muted">
+                      {group.memberCount} members · {group.expenseCount} expenses ·
+                      Updated {formatDate(group.lastActivity)}
+                    </p>
+                  </div>
+                </div>
 
-                      <td className="px-6 py-4 text-right">
-                        {group.netBalance === 0 ? (
-                          <p className="text-sm text-gray-400">Settled up</p>
-                        ) : (
-                          <>
-                            <p
-                              className={`font-bold ${
-                                group.netBalance > 0
-                                  ? "text-emerald-400"
-                                  : "text-orange-300"
-                              }`}
-                            >
-                              {group.netBalance > 0 ? "+" : "−"}₹
-                              {inr(Math.abs(group.netBalance))}
-                            </p>
-                            <p className="text-xs text-gray-500 mt-0.5">
-                              {group.netBalance > 0 ? "You're owed" : "You owe"}
-                            </p>
-                          </>
-                        )}
-                      </td>
-
-                      <td className="px-6 py-4 text-right">
-                        <button
-                          onClick={() => setSelectedGroup(group)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-sm text-gray-300 hover:bg-white/5 transition"
+                <div className="ml-auto flex items-center gap-4">
+                  <div className="text-right">
+                    {group.netBalance === 0 ? (
+                      <p className="text-sm text-muted">Settled up</p>
+                    ) : (
+                      <>
+                        <p
+                          className={`font-bold ${
+                            group.netBalance > 0 ? "text-success" : "text-warning"
+                          }`}
                         >
-                          Open <ArrowRight size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                          {group.netBalance > 0 ? "+" : "−"}₹
+                          {inr(Math.abs(group.netBalance))}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {group.netBalance > 0 ? "You're owed" : "You owe"}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  <button onClick={() => setSelectedGroup(group)} className="btn-secondary">
+                    Open <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </section>
 
           {/* Suggested settlements */}
-          <div className="bg-[#151522] border border-white/5 rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between gap-4 px-6 py-5">
+          <section className="panel">
+            <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">Suggested settlements</h2>
-                <p className="text-sm text-gray-400 mt-1">
+                <h2 className="panel-title">Suggested settlements</h2>
+                <p className="panel-subtitle">
                   Settle all group balances with fewer transfers
                 </p>
               </div>
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium text-emerald-400 bg-emerald-400/10 border border-emerald-400/25">
-                {suggestionsLoading || suggestionsError
-                  ? "—"
-                  : `Optimized · ${suggestions.length} transfers`}
-              </span>
+              {!suggestionsLoading && !suggestionsError && (
+                <span className="rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-success">
+                  Optimized · {suggestions.length} transfers
+                </span>
+              )}
             </div>
 
             {suggestionsLoading ? (
-              <div className="flex flex-col items-center justify-center py-12 border-t border-white/5">
-                <div className="w-6 h-6 border-2 border-[#9587FF] border-t-transparent rounded-full animate-spin" />
-                <p className="text-gray-500 text-sm mt-3">
-                  Loading suggestions...
-                </p>
-              </div>
+              <p className="state-text">Loading…</p>
             ) : suggestionsError ? (
-              <p className="py-12 px-4 text-center text-sm text-gray-400 border-t border-white/5">
-                {suggestionsError}
-              </p>
+              <p className="py-8 text-center text-sm text-danger">{suggestionsError}</p>
             ) : suggestions.length === 0 ? (
-              <div className="py-12 px-4 text-center border-t border-white/5">
-                <h3 className="font-semibold">All settled up</h3>
-                <p className="text-gray-500 text-sm mt-1">
-                  No payments needed between group members.
-                </p>
-              </div>
+              <p className="state-text">
+                All settled up. No payments needed between group members.
+              </p>
             ) : (
               suggestions.map((s) => (
                 <div
                   key={`${s.groupId}-${s.from}-${s.to}`}
-                  className="flex items-center justify-between gap-4 px-6 py-4 border-t border-white/5 hover:bg-white/[0.02] transition"
+                  className="flex items-center justify-between gap-4 border-b border-line-soft py-4 last:border-b-0 last:pb-0"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 text-orange-300 bg-orange-300/15">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning/15 text-sm font-bold text-warning">
                       {initials(s.fromName)}
                     </div>
-                    <div>
-                      <p className="font-semibold text-gray-100">
+                    <div className="min-w-0">
+                      <p className="font-semibold">
                         {s.to === currentUserId
                           ? `${s.fromName} pays you`
                           : s.from === currentUserId
                             ? `You pay ${s.toName}`
                             : `${s.fromName} pays ${s.toName}`}
                       </p>
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        {s.groupName}
-                      </p>
+                      <p className="truncate text-xs text-muted">{s.groupName}</p>
                     </div>
                   </div>
-                  <span className="font-bold text-white">₹{inr(s.amount)}</span>
+                  <span className="shrink-0 font-bold">₹{inr(s.amount)}</span>
                 </div>
               ))
             )}
-          </div>
-        </>
+          </section>
+        </div>
       )}
 
       <CreateGroupModal
@@ -437,7 +369,7 @@ const Groups = () => {
           onSettle={addSettlement}
         />
       )}
-    </div>
+    </>
   );
 };
 

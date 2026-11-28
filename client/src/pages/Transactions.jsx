@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { Search, Pen, Trash, ChevronLeft, ChevronRight, X, Check } from "lucide-react";
+import { Search, Pen, Trash, ChevronLeft, ChevronRight, X, Check, Plus } from "lucide-react";
 import { toast } from "react-toastify";
 
 import AddExpenseModal from "../components/AddExpenseModal";
+import PageHeader from "../components/PageHeader";
 import api from "../utils/api";
 import { CATEGORIES, getCategoryColor } from "../constants/categories";
 
 const emptyDraft = { amount: "", category: "", description: "", date: "" };
+
+const iconBtn = "grid h-9 w-9 place-items-center rounded-[10px] text-muted transition";
 
 export default function Transactions() {
   const [expenses, setExpenses] = useState([]);
@@ -119,53 +122,37 @@ export default function Transactions() {
   const rangeStart = total === 0 ? 0 : (page - 1) * limit + 1;
   const rangeEnd = Math.min(page * limit, total);
 
-  const inputCls =
-    "bg-[#0B0B14] border border-white/10 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#9587FF]";
-
   return (
-    <div>
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <p className="text-[13px] text-gray-400 mb-1">
-            {new Date().toLocaleDateString("en-IN", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">Transactions</h1>
-          <p className="text-gray-400 mt-5 text-sm">
-            All your spending in one place. Search, review and manage it.
-          </p>
-        </div>
-
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="bg-[#1d1840] border border-white/10 hover:bg-[#262052] px-5 py-3 rounded-xl text-sm font-semibold transition"
-        >
+    <>
+      <PageHeader
+        title="Transactions"
+        intro="All your spending in one place. Search, review and manage it."
+      >
+        <button onClick={() => setIsModalOpen(true)} className="btn-primary">
+          <Plus size={16} strokeWidth={2.4} />
           Add manually
         </button>
-      </div>
+      </PageHeader>
 
       {/* Search */}
-      <div className="relative w-full max-w-sm mb-5">
+      <div className="relative mb-4 w-full sm:max-w-sm">
         <Search
           size={17}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
         />
         <input
           type="text"
           value={search}
           onChange={(e) => handleSearch(e.target.value)}
           placeholder="Search by description"
-          className="w-full bg-[#151522] border border-white/10 rounded-xl py-3 pl-11 pr-10 text-sm text-white placeholder-gray-500 outline-none focus:border-[#9587FF] transition"
+          aria-label="Search by description"
+          className="field pl-11 pr-10"
         />
         {search && (
           <button
             onClick={() => handleSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
           >
             <X size={16} />
           </button>
@@ -173,31 +160,25 @@ export default function Transactions() {
       </div>
 
       {/* Table card */}
-      <div className="bg-[#151522] border border-white/5 rounded-2xl overflow-hidden">
+      <section className="panel">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-[#9587FF] border-t-transparent rounded-full animate-spin" />
-            <p className="text-gray-500 text-sm mt-4">Loading transactions...</p>
-          </div>
+          <p className="state-text">Loading…</p>
         ) : expenses.length === 0 ? (
-          <div className="py-20 px-4 text-center">
-            <h3 className="font-semibold text-lg">No transactions found</h3>
-            <p className="text-gray-500 text-sm mt-2">
-              {search
-                ? "Try searching with a different description."
-                : "Add your first expense to get started."}
-            </p>
-          </div>
+          <p className="state-text">
+            {search
+              ? "No transactions match that description."
+              : "No expenses yet. Add your first one to get started."}
+          </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px] text-left">
+            <table className="w-full min-w-[760px] text-left">
               <thead>
-                <tr className="text-xs text-gray-400 border-b border-white/5">
-                  <th className="px-6 py-4 font-medium">Description</th>
-                  <th className="px-6 py-4 font-medium">Category</th>
-                  <th className="px-6 py-4 font-medium">Date</th>
-                  <th className="px-6 py-4 font-medium text-right">Amount</th>
-                  <th className="px-6 py-4 font-medium text-right">Actions</th>
+                <tr className="border-b border-line-soft text-xs text-muted">
+                  <th className="px-3 pb-3 font-medium">Description</th>
+                  <th className="px-3 pb-3 font-medium">Category</th>
+                  <th className="px-3 pb-3 font-medium">Date</th>
+                  <th className="px-3 pb-3 text-right font-medium">Amount</th>
+                  <th className="px-3 pb-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
 
@@ -207,42 +188,41 @@ export default function Transactions() {
                   const color = getCategoryColor(
                     isEditing ? draft.category : expense.category
                   );
+                  const title = expense.description || "No description";
 
                   return (
                     <tr
                       key={expense._id}
-                      className="border-b border-white/5 hover:bg-white/[0.02] transition"
+                      className="border-b border-line-soft transition last:border-b-0 hover:bg-hover/50"
                     >
-                      {/* Description */}
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3.5">
                         {isEditing ? (
                           <input
                             value={draft.description}
                             onChange={(e) => setField("description", e.target.value)}
-                            className={`${inputCls} w-full min-w-[160px]`}
+                            aria-label="Description"
+                            className="field min-w-[160px]"
                           />
                         ) : (
                           <div className="flex items-center gap-3">
                             <div
-                              className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0"
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
                               style={{ color, backgroundColor: `${color}20` }}
                             >
-                              {(expense.description || "?").charAt(0).toUpperCase()}
+                              {(expense.description || expense.category).charAt(0).toUpperCase()}
                             </div>
-                            <span className="font-semibold text-gray-100">
-                              {expense.description || "No description"}
-                            </span>
+                            <span className="max-w-[260px] truncate font-semibold">{title}</span>
                           </div>
                         )}
                       </td>
 
-                      {/* Category */}
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3.5">
                         {isEditing ? (
                           <select
                             value={draft.category}
                             onChange={(e) => setField("category", e.target.value)}
-                            className={inputCls}
+                            aria-label="Category"
+                            className="field w-36"
                           >
                             {CATEGORIES.map((c) => (
                               <option key={c.name} value={c.name}>
@@ -252,15 +232,11 @@ export default function Transactions() {
                           </select>
                         ) : (
                           <span
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium"
-                            style={{
-                              color,
-                              backgroundColor: `${color}20`,
-                              border: `1px solid ${color}40`,
-                            }}
+                            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium"
+                            style={{ color, backgroundColor: `${color}20` }}
                           >
                             <span
-                              className="w-1.5 h-1.5 rounded-full"
+                              className="h-1.5 w-1.5 rounded-full"
                               style={{ backgroundColor: color }}
                             />
                             {expense.category}
@@ -268,55 +244,56 @@ export default function Transactions() {
                         )}
                       </td>
 
-                      {/* Date */}
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3.5">
                         {isEditing ? (
                           <input
                             type="date"
                             value={draft.date}
                             onChange={(e) => setField("date", e.target.value)}
-                            className={`${inputCls} [color-scheme:dark]`}
+                            aria-label="Date"
+                            className="field w-40"
                           />
                         ) : (
-                          <span className="text-sm text-gray-300">
+                          <span className="whitespace-nowrap text-sm text-muted">
                             {formatDate(expense.date)}
                           </span>
                         )}
                       </td>
 
-                      {/* Amount */}
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-3 py-3.5 text-right">
                         {isEditing ? (
                           <input
                             type="number"
                             min="0"
                             value={draft.amount}
                             onChange={(e) => setField("amount", e.target.value)}
-                            className={`${inputCls} w-28 text-right`}
+                            aria-label="Amount"
+                            className="field w-28 text-right"
                           />
                         ) : (
-                          <span className="font-bold text-white">
+                          <span className="whitespace-nowrap font-bold">
                             −₹{Number(expense.amount).toLocaleString("en-IN")}
                           </span>
                         )}
                       </td>
 
-                      {/* Actions */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="px-3 py-3.5">
+                        <div className="flex items-center justify-end gap-1">
                           {isEditing ? (
                             <>
                               <button
                                 onClick={saveEdit}
                                 title="Save"
-                                className="p-2 rounded-lg text-[#7FD3CF] hover:bg-[#7FD3CF]/10 transition"
+                                aria-label="Save"
+                                className={`${iconBtn} text-success hover:bg-success/10`}
                               >
                                 <Check size={17} />
                               </button>
                               <button
                                 onClick={cancelEdit}
                                 title="Cancel"
-                                className="p-2 rounded-lg text-gray-400 hover:bg-white/10 transition"
+                                aria-label="Cancel"
+                                className={`${iconBtn} hover:bg-hover hover:text-ink`}
                               >
                                 <X size={17} />
                               </button>
@@ -326,14 +303,16 @@ export default function Transactions() {
                               <button
                                 onClick={() => startEdit(expense)}
                                 title="Edit"
-                                className="p-2 rounded-lg text-gray-400 hover:text-[#9587FF] hover:bg-[#9587FF]/10 transition"
+                                aria-label="Edit"
+                                className={`${iconBtn} hover:bg-accent/10 hover:text-accent`}
                               >
                                 <Pen size={16} />
                               </button>
                               <button
                                 onClick={() => deleteExpense(expense._id)}
                                 title="Delete"
-                                className="p-2 rounded-lg text-red-400/80 hover:text-red-400 hover:bg-red-400/10 transition"
+                                aria-label="Delete"
+                                className={`${iconBtn} hover:bg-danger/10 hover:text-danger`}
                               >
                                 <Trash size={16} />
                               </button>
@@ -351,8 +330,8 @@ export default function Transactions() {
 
         {/* Footer */}
         {!loading && expenses.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4">
-            <p className="text-sm text-gray-400">
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-line-soft pt-4 sm:flex-row">
+            <p className="text-sm text-muted">
               Showing {rangeStart}–{rangeEnd} of {total}
             </p>
 
@@ -360,34 +339,36 @@ export default function Transactions() {
               <button
                 disabled={page <= 1}
                 onClick={() => goToPage(Math.max(1, page - 1))}
-                className="flex items-center gap-1 px-4 py-2 rounded-lg border border-white/10 text-sm text-gray-300 hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                aria-label="Previous page"
+                className="btn-secondary"
               >
                 <ChevronLeft size={16} />
-                Previous
+                <span className="hidden sm:inline">Previous</span>
               </button>
 
-              <span className="text-sm text-gray-400">
+              <span className="text-sm text-muted">
                 Page {page} of {totalPages}
               </span>
 
               <button
                 disabled={page >= totalPages}
                 onClick={() => goToPage(Math.min(totalPages, page + 1))}
-                className="flex items-center gap-1 px-4 py-2 rounded-lg bg-[#1d1840] border border-white/10 text-sm font-semibold hover:bg-[#262052] disabled:opacity-30 disabled:cursor-not-allowed transition"
+                aria-label="Next page"
+                className="btn-secondary"
               >
-                Next
+                <span className="hidden sm:inline">Next</span>
                 <ChevronRight size={16} />
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       <AddExpenseModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSaved={handleSaved}
       />
-    </div>
+    </>
   );
 }

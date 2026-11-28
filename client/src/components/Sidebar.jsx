@@ -1,3 +1,33 @@
+import { useContext } from "react";
+import { NavLink } from "react-router-dom";
+import {
+  ArrowLeftRight,
+  LayoutDashboard,
+  Repeat,
+  Sparkles,
+  TrendingUp,
+  Users,
+  Wallet,
+  X,
+} from "lucide-react";
+import { AuthContext } from "../context/AuthContext";
+
+const links = [
+  { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { to: "/budgets", label: "Budgets", icon: Wallet },
+  { to: "/recurring", label: "Recurring", icon: Repeat },
+  { to: "/groups", label: "Groups & splits", icon: Users },
+  { to: "/summary", label: "AI insights", icon: Sparkles },
+];
+
+const getInitials = (name = "") =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
 const Sidebar = ({ isOpen, onClose }) => {
   const { user, logout } = useContext(AuthContext);
 
@@ -65,7 +95,10 @@ const Sidebar = ({ isOpen, onClose }) => {
           </span>
           <div className="min-w-0">
             <div className="truncate text-xs font-semibold">{user?.name}</div>
-            <button onClick={logout} className="text-xs text-muted hover:text-ink">
+            <button
+              onClick={logout}
+              className="text-xs text-muted hover:text-ink"
+            >
               Log out
             </button>
           </div>
@@ -74,3 +107,4 @@ const Sidebar = ({ isOpen, onClose }) => {
     </>
   );
 };
+export default Sidebar;

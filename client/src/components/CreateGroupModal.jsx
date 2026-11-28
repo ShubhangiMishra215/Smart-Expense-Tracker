@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import api from "../utils/api";
 
+const labelClass =
+  "flex flex-col gap-1 text-sm font-semibold text-nav-active-ink";
+
 export default function CreateGroupModal({
   isOpen,
   onClose,
@@ -104,15 +107,9 @@ export default function CreateGroupModal({
     if (success) handleClose();
   };
 
-  const inputClass =
-    "h-11 w-full rounded-xl border border-line bg-input px-3 text-ink outline-none focus:border-accent";
-
-  const labelClass =
-    "flex flex-col gap-1 text-sm font-semibold text-nav-active-ink";
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-card p-6 text-ink">
+      <div className="panel flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto">
         <h2 className="text-lg font-bold">Create group</h2>
 
         <form id="create-group-form" onSubmit={handleCreate}>
@@ -121,26 +118,26 @@ export default function CreateGroupModal({
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={inputClass}
+              className="field"
             />
           </label>
         </form>
 
-        <form onSubmit={handleSearch} noValidate className="flex items-end gap-3">
-          <label className={`${labelClass} flex-1`}>
+        <form onSubmit={handleSearch} noValidate className="flex items-end gap-2">
+          <label className={`${labelClass} min-w-0 flex-1`}>
             Member email
             <input
               type="email"
               value={email}
               onChange={handleEmailChange}
               disabled={saving}
-              className={inputClass}
+              className="field"
             />
           </label>
           <button
             type="submit"
             disabled={searching || saving}
-            className="h-11 rounded-xl bg-accent px-5 font-bold text-accent-ink disabled:opacity-60"
+            className="btn-secondary shrink-0"
           >
             {searching ? "Searching..." : "Search"}
           </button>
@@ -149,16 +146,16 @@ export default function CreateGroupModal({
         {error && <p className="text-sm text-danger">{error}</p>}
 
         {foundUser && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+          <div className="flex items-center justify-between gap-3 rounded-[10px] border border-line-soft p-3">
             <div className="min-w-0">
-              <p className="font-semibold">{foundUser.name}</p>
-              <p className="truncate text-sm text-gray-400">{foundUser.email}</p>
+              <p className="truncate text-sm font-semibold">{foundUser.name}</p>
+              <p className="truncate text-xs text-muted">{foundUser.email}</p>
             </div>
             <button
               type="button"
               onClick={handleAddMember}
               disabled={saving}
-              className="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-hover disabled:opacity-60"
+              className="btn-secondary shrink-0"
             >
               Add
             </button>
@@ -170,23 +167,23 @@ export default function CreateGroupModal({
             Members (you're included automatically)
           </p>
           {members.length === 0 ? (
-            <p className="mt-2 text-sm text-gray-500">No other members added yet.</p>
+            <p className="mt-2 text-sm text-muted">No other members added yet.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {members.map((m) => (
                 <li
                   key={m.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-[10px] border border-line-soft px-3 py-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">{m.name}</p>
-                    <p className="truncate text-xs text-gray-400">{m.email}</p>
+                    <p className="truncate text-sm font-semibold">{m.name}</p>
+                    <p className="truncate text-xs text-muted">{m.email}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveMember(m.id)}
                     disabled={saving}
-                    className="text-sm text-danger disabled:opacity-60"
+                    className="shrink-0 text-sm font-semibold text-danger disabled:opacity-60"
                   >
                     Remove
                   </button>
@@ -201,7 +198,7 @@ export default function CreateGroupModal({
             type="button"
             onClick={handleClose}
             disabled={saving}
-            className="h-11 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-hover disabled:opacity-60"
+            className="btn-secondary"
           >
             Cancel
           </button>
@@ -209,7 +206,7 @@ export default function CreateGroupModal({
             type="submit"
             form="create-group-form"
             disabled={saving}
-            className="h-11 rounded-xl bg-accent px-5 font-bold text-accent-ink disabled:opacity-60"
+            className="btn-primary"
           >
             {saving ? "Creating..." : "Create group"}
           </button>

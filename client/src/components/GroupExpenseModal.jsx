@@ -9,6 +9,9 @@ const today = () => {
   return `${d.getFullYear()}-${month}-${day}`;
 };
 
+const labelClass =
+  "flex flex-col gap-1 text-sm font-semibold text-nav-active-ink";
+
 export default function GroupExpenseModal({
   groups,
   currentUserId,
@@ -115,17 +118,12 @@ export default function GroupExpenseModal({
     if (success) onClose();
   };
 
-  const inputClass =
-    "h-11 w-full rounded-xl border border-line bg-input px-3 text-ink outline-none focus:border-accent [color-scheme:dark]";
-  const labelClass =
-    "flex flex-col gap-1 text-sm font-semibold text-nav-active-ink";
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-card p-6 text-ink"
+        className="panel flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto"
       >
         <h2 className="text-lg font-bold">Add group expense</h2>
 
@@ -138,7 +136,7 @@ export default function GroupExpenseModal({
               setError("");
             }}
             disabled={saving}
-            className={inputClass}
+            className="field"
           >
             <option value="">Select a group</option>
             {groups.map((g) => (
@@ -156,7 +154,7 @@ export default function GroupExpenseModal({
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className={inputClass}
+            className="field"
           />
         </label>
 
@@ -165,7 +163,7 @@ export default function GroupExpenseModal({
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className={inputClass}
+            className="field"
           />
         </label>
 
@@ -174,7 +172,7 @@ export default function GroupExpenseModal({
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className={inputClass}
+            className="field"
           >
             {CATEGORY_NAMES.map((c) => (
               <option key={c} value={c}>
@@ -190,12 +188,12 @@ export default function GroupExpenseModal({
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className={inputClass}
+            className="field"
           />
         </label>
 
         {groupId && !ready && (
-          <p className="text-sm text-gray-400">Loading members...</p>
+          <p className="text-sm text-muted">Loading members...</p>
         )}
         {ready && loaded.error && (
           <p className="text-sm text-danger">{loaded.error}</p>
@@ -208,7 +206,7 @@ export default function GroupExpenseModal({
               <select
                 value={payer}
                 onChange={(e) => setPayer(e.target.value)}
-                className={inputClass}
+                className="field"
               >
                 {members.map((m) => (
                   <option key={m.user} value={m.user}>
@@ -229,6 +227,7 @@ export default function GroupExpenseModal({
                     checked={participantIds.includes(m.user)}
                     disabled={m.user === payer}
                     onChange={() => toggleMember(m.user)}
+                    className="h-4 w-4 accent-accent"
                   />
                   {m.name}
                   {m.user === payer && " (payer)"}
@@ -237,7 +236,7 @@ export default function GroupExpenseModal({
             </fieldset>
 
             {totalPaise >= count && count > 0 && (
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-muted">
                 Payer's share: ₹{(payerPaise / 100).toFixed(2)}
                 {count > 1 &&
                   ` · Others: ₹${(basePaise / 100).toFixed(2)} each`}
@@ -253,14 +252,14 @@ export default function GroupExpenseModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="h-11 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-hover disabled:opacity-60"
+            className="btn-secondary"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || members.length === 0}
-            className="h-11 rounded-xl bg-accent px-5 font-bold text-accent-ink disabled:opacity-60"
+            className="btn-primary"
           >
             {saving ? "Saving..." : "Save"}
           </button>

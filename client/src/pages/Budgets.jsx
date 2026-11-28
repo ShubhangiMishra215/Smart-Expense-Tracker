@@ -1,27 +1,39 @@
-import React, { useEffect, useState } from "react";
-import { Pen, Trash } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Pen, Trash, Plus } from "lucide-react";
 import { toast } from "react-toastify";
 
 import api from "../utils/api";
 import AddExpenseModal from "../components/AddExpenseModal";
 import BudgetModal from "../components/BudgetModal";
+import PageHeader from "../components/PageHeader";
 import { getCategoryColor } from "../constants/categories";
 
 // Outside the component: created once, not on every render
 const STATUS_STYLES = {
-  ok: { bar: null, text: "text-gray-400", message: null },
+  ok: { bar: null, text: "text-muted", message: null },
   warning: {
-    bar: "#F59E5B",
-    text: "text-orange-400",
+    bar: "var(--color-warning)",
+    text: "text-warning",
     message: "Almost at your limit",
   },
-  exceeded: { bar: "#F87171", text: "text-red-400", message: "Over budget" },
+  exceeded: {
+    bar: "var(--color-danger)",
+    text: "text-danger",
+    message: "Over budget",
+  },
 };
 
 const formatINR = (value) => `₹${value.toLocaleString("en-IN")}`;
 
-const primaryBtn =
-  "bg-[#1d1840] border border-white/10 hover:bg-[#262052] px-5 py-3 rounded-xl text-sm font-semibold transition";
+const iconBtn = "grid h-9 w-9 place-items-center rounded-[10px] text-muted transition";
+
+const SummaryCard = ({ label, value, valueCls = "", children }) => (
+  <section className="panel">
+    <p className="text-sm text-muted">{label}</p>
+    <p className={`mt-3 break-words text-2xl font-bold ${valueCls}`}>{value}</p>
+    <p className="mt-2 text-xs text-muted">{children}</p>
+  </section>
+);
 
 const Budgets = () => {
   const [loading, setLoading] = useState(true);
@@ -94,187 +106,143 @@ const Budgets = () => {
     (item) => item.status === "warning" || item.status === "exceeded",
   ).length;
 
-  const cardCls = "bg-[#151522] border border-white/5 rounded-2xl";
-
   return (
     <>
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <p className="text-[13px] text-gray-400 mb-1">
-            {today.toLocaleDateString("en-IN", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Budgets & limits
-          </h1>
-          <p className="text-gray-400 mt-5 text-sm">
-            Set category-wise limits and catch overspending before it happens.
-          </p>
-        </div>
-
+      <PageHeader
+        title="Budgets & limits"
+        intro="Set category-wise limits and catch overspending before it happens."
+      >
         <button
           onClick={() => setIsExpenseModalOpen(true)}
-          className={primaryBtn}
+          className="btn-primary"
         >
+          <Plus size={16} strokeWidth={2.4} />
           Add expense
         </button>
-      </div>
+      </PageHeader>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-24">
-          <div className="w-8 h-8 border-2 border-[#9587FF] border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-500 text-sm mt-4">Loading budgets...</p>
-        </div>
+        <section className="panel">
+          <p className="state-text">Loading…</p>
+        </section>
       ) : statuses.length === 0 ? (
-        <div className={`${cardCls} py-20 px-4 text-center`}>
-          <h3 className="font-semibold text-lg">No budgets yet</h3>
-          <p className="text-gray-500 text-sm mt-2">
-            Set a monthly limit for a category to start tracking.
+        <section className="panel text-center">
+          <p className="state-text">
+            No budgets yet. Set a monthly limit for a category to start tracking.
           </p>
-          <button onClick={openCreate} className={`${primaryBtn} mt-5`}>
+          <button onClick={openCreate} className="btn-primary mb-4">
+            <Plus size={16} strokeWidth={2.4} />
             Create category budget
           </button>
-        </div>
+        </section>
       ) : (
         <>
           {/* Summary cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
-            <div className={`${cardCls} p-6`}>
-              <p className="text-sm text-gray-400">Total monthly limit</p>
-              <div className="text-3xl font-bold mt-4">
-                {formatINR(totalLimit)}
-              </div>
-              <p className="text-xs text-gray-500 mt-3">
-                Across {statuses.length}{" "}
-                {statuses.length === 1 ? "category" : "categories"}
-              </p>
-            </div>
+          <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <SummaryCard label="Total monthly limit" value={formatINR(totalLimit)}>
+              Across {statuses.length}{" "}
+              {statuses.length === 1 ? "category" : "categories"}
+            </SummaryCard>
 
-            <div className={`${cardCls} p-6`}>
-              <p className="text-sm text-gray-400">Spent so far</p>
-              <div className="text-3xl font-bold mt-4">
-                {formatINR(totalSpent)}
-              </div>
-              <p className="text-xs text-gray-500 mt-3">
-                <span className="text-emerald-400 font-semibold">
-                  {totalPercent}%
-                </span>{" "}
-                of total limit
-              </p>
-            </div>
+            <SummaryCard label="Spent so far" value={formatINR(totalSpent)}>
+              <span className="font-semibold text-success">{totalPercent}%</span>{" "}
+              of total limit
+            </SummaryCard>
 
-            <div className={`${cardCls} p-6`}>
-              <p className="text-sm text-gray-400">Remaining</p>
-              <div
-                className={`text-3xl font-bold mt-4 ${
-                  isOverTotal ? "text-red-400" : ""
-                }`}
-              >
-                {formatINR(remainingTotal)}
-              </div>
-              <p
-                className={`text-xs mt-3 ${
-                  isOverTotal ? "text-red-400" : "text-gray-500"
-                }`}
-              >
-                {isOverTotal
-                  ? "over budget"
-                  : `${remainingDays} days left in month`}
-              </p>
-            </div>
+            <SummaryCard
+              label={isOverTotal ? "Over budget by" : "Remaining"}
+              value={formatINR(remainingTotal)}
+              valueCls={isOverTotal ? "text-danger" : ""}
+            >
+              {remainingDays} days left in month
+            </SummaryCard>
 
-            <div className={`${cardCls} p-6`}>
-              <p className="text-sm text-gray-400">Budget alerts</p>
-              <div className="text-3xl font-bold mt-4">{alertCount}</div>
-              <p
-                className={`text-xs font-semibold mt-3 ${
-                  alertCount > 0 ? "text-red-400" : "text-emerald-400"
+            <SummaryCard label="Budget alerts" value={alertCount}>
+              <span
+                className={`font-semibold ${
+                  alertCount > 0 ? "text-danger" : "text-success"
                 }`}
               >
                 {alertCount > 0 ? "Needs attention" : "All on track"}
-              </p>
-            </div>
+              </span>
+            </SummaryCard>
           </div>
 
           {/* Category cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
+          <div className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {statuses.map((item) => {
               const isOver = item.spent > item.limit;
               const diff = Math.abs(item.limit - item.spent);
               const style = STATUS_STYLES[item.status] || STATUS_STYLES.ok;
-              const categoryColor = getCategoryColor(item.category);
-              const barColor = style.bar || categoryColor;
+              const color = getCategoryColor(item.category);
               const barWidth = Math.min(item.percentUsed, 100);
 
               return (
-                <div key={item.category} className={`${cardCls} p-6`}>
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm text-gray-400">{item.category}</p>
+                <section key={item.category} className="panel">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
+                        style={{ color, backgroundColor: `${color}20` }}
+                      >
+                        {item.category.charAt(0)}
+                      </div>
+                      <h2 className="panel-title truncate">{item.category}</h2>
+                    </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 gap-1">
                       <button
                         onClick={() => openEdit(item)}
                         title="Edit limit"
-                        className="p-2 rounded-lg text-gray-400 hover:text-[#9587FF] hover:bg-[#9587FF]/10 transition"
+                        aria-label={`Edit ${item.category} budget`}
+                        className={`${iconBtn} hover:bg-accent/10 hover:text-accent`}
                       >
-                        <Pen size={15} />
+                        <Pen size={16} />
                       </button>
                       <button
                         onClick={() => deleteBudget(item.category)}
                         title="Delete budget"
-                        className="p-2 rounded-lg text-red-400/80 hover:text-red-400 hover:bg-red-400/10 transition"
+                        aria-label={`Delete ${item.category} budget`}
+                        className={`${iconBtn} hover:bg-danger/10 hover:text-danger`}
                       >
-                        <Trash size={15} />
+                        <Trash size={16} />
                       </button>
-                      <div
-                        className="w-9 h-9 ml-1 rounded-lg flex items-center justify-center text-sm font-bold"
-                        style={{
-                          color: categoryColor,
-                          backgroundColor: `${categoryColor}20`,
-                        }}
-                      >
-                        {item.category.charAt(0)}
-                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-baseline gap-2">
-                    <span className="text-3xl font-bold">
+                  <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-2xl font-bold">
                       {formatINR(item.spent)}
                     </span>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted">
                       / {formatINR(item.limit)}
                     </span>
-                  </div>
+                  </p>
 
-                  <div className="h-1.5 w-full rounded-full bg-white/10 mt-4 overflow-hidden">
+                  <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${barWidth}%`,
-                        backgroundColor: barColor,
+                        backgroundColor: style.bar || color,
                       }}
                     />
                   </div>
 
-                  <p className={`text-xs mt-3 ${style.text}`}>
+                  <p className={`mt-3 text-xs ${style.text}`}>
                     {Math.round(item.percentUsed)}% used ·{" "}
                     {isOver
                       ? `${formatINR(diff)} over`
                       : style.message || `${formatINR(diff)} remaining`}
                   </p>
-                </div>
+                </section>
               );
             })}
           </div>
 
-          <button onClick={openCreate} className={primaryBtn}>
-            + Create category budget
+          <button onClick={openCreate} className="btn-secondary">
+            <Plus size={16} />
+            Create category budget
           </button>
         </>
       )}

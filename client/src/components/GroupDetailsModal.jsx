@@ -93,27 +93,25 @@ export default function GroupDetailsModal({
     }
   };
 
-  const inputClass =
-    "h-11 w-full rounded-xl border border-line bg-input px-3 text-ink outline-none focus:border-accent [color-scheme:dark]";
-  const labelClass =
+    const labelClass =
     "flex flex-col gap-1 text-sm font-semibold text-nav-active-ink";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-card p-6 text-ink">
-        <h2 className="text-lg font-bold">{group.name}</h2>
+      <div className="panel flex max-h-[90vh] w-full max-w-md flex-col gap-4 overflow-y-auto">
+        <h2 className="break-words text-lg font-bold">{group.name}</h2>
 
         {loading ? (
-          <p className="text-sm text-gray-400">Loading balances...</p>
+          <p className="state-text">Loading…</p>
         ) : loaded.error ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-danger">{loaded.error}</p>
             <button
               type="button"
               onClick={() => setVersion((v) => v + 1)}
-              className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-hover"
+              className="btn-secondary shrink-0"
             >
-              Retry
+              Try again
             </button>
           </div>
         ) : (
@@ -122,16 +120,16 @@ export default function GroupDetailsModal({
               {balances.map((m) => (
                 <li
                   key={m.user}
-                  className="flex justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm"
+                  className="flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-[10px] border border-line-soft px-3 py-2.5 text-sm"
                 >
                   <span className="font-semibold">{label(m)}</span>
                   <span
                     className={
                       m.balance > 0
-                        ? "text-emerald-400"
+                        ? "text-success"
                         : m.balance < 0
-                          ? "text-orange-300"
-                          : "text-gray-400"
+                          ? "text-warning"
+                          : "text-muted"
                     }
                   >
                     {m.balance > 0
@@ -148,9 +146,9 @@ export default function GroupDetailsModal({
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="flex flex-col gap-3 border-t border-line pt-4"
+                className="flex flex-col gap-3 border-t border-line-soft pt-4"
               >
-                <h3 className="font-semibold">Record a payment</h3>
+                <h3 className="panel-title">Record a payment</h3>
 
                 <label className={labelClass}>
                   Who paid
@@ -162,7 +160,7 @@ export default function GroupDetailsModal({
                       setError("");
                     }}
                     disabled={saving}
-                    className={inputClass}
+                    className="field"
                   >
                     <option value="">Select</option>
                     {debtors.map((m) => (
@@ -183,7 +181,7 @@ export default function GroupDetailsModal({
                       setError("");
                     }}
                     disabled={saving}
-                    className={inputClass}
+                    className="field"
                   >
                     <option value="">Select</option>
                     {creditors.map((m) => (
@@ -202,7 +200,7 @@ export default function GroupDetailsModal({
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     disabled={saving}
-                    className={inputClass}
+                    className="field"
                   />
                 </label>
 
@@ -211,7 +209,7 @@ export default function GroupDetailsModal({
                     type="button"
                     onClick={() => setAmount(max.toFixed(2))}
                     disabled={saving}
-                    className="self-start text-sm text-gray-400 underline"
+                    className="self-start text-sm font-semibold text-accent-soft hover:text-accent"
                   >
                     Use maximum: ₹{money(max)}
                   </button>
@@ -219,11 +217,7 @@ export default function GroupDetailsModal({
 
                 {error && <p className="text-sm text-danger">{error}</p>}
 
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="h-11 rounded-xl bg-accent px-5 font-bold text-accent-ink disabled:opacity-60"
-                >
+                <button type="submit" disabled={saving} className="btn-primary">
                   {saving ? "Saving..." : "Record payment"}
                 </button>
               </form>
@@ -235,7 +229,7 @@ export default function GroupDetailsModal({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-11 self-end rounded-xl border border-line px-5 font-semibold text-ink hover:bg-hover disabled:opacity-60"
+          className="btn-secondary shrink-0 self-end"
         >
           Close
         </button>

@@ -5,6 +5,8 @@ import { toast } from "react-toastify";
 import api from "../utils/api";
 import { CATEGORIES } from "../constants/categories";
 
+const labelCls = "mb-2 block text-sm font-semibold text-nav-active-ink";
+
 export default function BudgetModal({
   isOpen,
   onClose,
@@ -60,30 +62,29 @@ export default function BudgetModal({
     }
   };
 
-  const inputCls =
-    "w-full bg-[#0B0B14] border border-white/10 rounded-lg px-3 py-3 text-sm outline-none focus:border-[#9587FF]";
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#151522] border border-white/5 rounded-2xl p-6"
+        className="panel max-h-[90vh] w-full max-w-md overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between mb-6">
+        <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold">
+            <h2 className="text-lg font-bold">
               {isEdit ? "Edit budget" : "Create category budget"}
             </h2>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="mt-1 text-sm text-muted">
               Set a monthly spending limit for a category.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-white"
+            aria-label="Close"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-muted transition hover:bg-hover hover:text-ink"
           >
             <X size={18} />
           </button>
@@ -91,12 +92,15 @@ export default function BudgetModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm text-gray-400 mb-2 block">Category</label>
+            <label htmlFor="budget-category" className={labelCls}>
+              Category
+            </label>
             <select
+              id="budget-category"
               value={category}
               onChange={(e) => handleCategoryChange(e.target.value)}
               disabled={isEdit}
-              className={`${inputCls} disabled:opacity-60`}
+              className="field"
             >
               <option value="" disabled>
                 Select a category
@@ -108,39 +112,32 @@ export default function BudgetModal({
               ))}
             </select>
             {!isEdit && existing && (
-              <p className="text-xs text-orange-400 mt-2">
+              <p className="mt-2 text-xs text-warning">
                 This category already has a budget. Saving will update its limit.
               </p>
             )}
           </div>
 
           <div>
-            <label className="text-sm text-gray-400 mb-2 block">
+            <label htmlFor="budget-limit" className={labelCls}>
               Monthly limit (₹)
             </label>
             <input
+              id="budget-limit"
               type="number"
               min="1"
               value={limit}
               onChange={(e) => setLimit(e.target.value)}
               placeholder="e.g. 5000"
-              className={inputCls}
+              className="field"
             />
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-3 rounded-xl text-sm text-gray-300 border border-white/10 hover:bg-white/5 transition"
-            >
+            <button type="button" onClick={onClose} className="btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="bg-[#1d1840] border border-white/10 hover:bg-[#262052] px-5 py-3 rounded-xl text-sm font-semibold transition disabled:opacity-50"
-            >
+            <button type="submit" disabled={saving} className="btn-primary">
               {saving ? "Saving..." : isUpdate ? "Update budget" : "Save budget"}
             </button>
           </div>
