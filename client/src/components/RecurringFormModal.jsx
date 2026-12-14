@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "react-toastify";
 import api from "../utils/api";
-import { CATEGORY_NAMES } from "../constants/categories"; // adjust path
+import { CATEGORY_NAMES } from "../constants/categories";
 
 const FREQUENCIES = ["Weekly", "Monthly", "Yearly"];
 
@@ -14,22 +14,20 @@ const initialForm = {
   nextDueDate: "",
 };
 
-const fieldClass =
-  "w-full h-11 px-3.5 rounded-xl border border-[#2E2E46] bg-[#141421] text-sm font-normal text-[#F4F3FC] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8274EB] [color-scheme:dark]";
+const inputClass =
+  "h-11 w-full rounded-xl border border-line bg-input px-3 text-ink outline-none focus:border-accent [color-scheme:dark]";
 const labelClass =
-  "flex flex-col gap-1.5 text-[13px] font-semibold text-[#C9C8DC]";
+  "flex flex-col gap-1 text-sm font-semibold text-nav-active-ink";
 
 const RecurringFormModal = ({ onClose, onCreated }) => {
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
 
-  // Text inputs and selects share one handler: `name` picks the state key
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Close on Escape; the cleanup removes the listener when the modal unmounts
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -39,7 +37,6 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // The design uses a text input for amount ("1,200"), so strip commas first
     const amount = Number(form.amount.replace(/,/g, ""));
 
     if (!form.description.trim()) return toast.error("Enter a description");
@@ -53,8 +50,7 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
         description: form.description.trim(),
         amount,
       });
-      console.log(data)
-      onCreated(data.recurringExpense)
+      onCreated(data.recurringExpense);
       toast.success("Recurring expense added");
       onClose();
     } catch (err) {
@@ -68,7 +64,7 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 sm:items-center"
       onClick={onClose}
     >
       <form
@@ -77,27 +73,22 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
         aria-labelledby="recurring-modal-title"
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[476px] flex flex-col gap-[18px] rounded-2xl border border-[#2A2A40] bg-[#131320] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+        className="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-card p-6 text-ink"
       >
-        {/* Header */}
         <div className="flex items-center justify-between gap-3">
-          <h2
-            id="recurring-modal-title"
-            className="text-lg font-bold tracking-tight"
-          >
+          <h2 id="recurring-modal-title" className="text-lg font-bold">
             Add recurring expense
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-m-2 flex h-11 w-11 items-center justify-center rounded-[10px] text-[#A9A8C0] hover:text-white"
+            className="-m-2 grid h-11 w-11 place-items-center rounded-[10px] text-muted hover:text-ink"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Description */}
         <label className={labelClass}>
           Description
           <input
@@ -106,13 +97,12 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
             value={form.description}
             onChange={handleChange}
             placeholder="Gym membership"
-            className={fieldClass}
+            className={inputClass}
           />
         </label>
 
-        {/* Amount + Category */}
-        <div className="flex gap-3">
-          <label className={`${labelClass} flex-1 min-w-0`}>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <label className={`${labelClass} min-w-0 flex-1`}>
             Amount (₹)
             <input
               type="text"
@@ -121,17 +111,17 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
               value={form.amount}
               onChange={handleChange}
               placeholder="1,200"
-              className={fieldClass}
+              className={inputClass}
             />
           </label>
 
-          <label className={`${labelClass} flex-1 min-w-0`}>
+          <label className={`${labelClass} min-w-0 flex-1`}>
             Category
             <select
               name="category"
               value={form.category}
               onChange={handleChange}
-              className={fieldClass}
+              className={inputClass}
             >
               {CATEGORY_NAMES.map((c) => (
                 <option key={c} value={c}>
@@ -142,9 +132,11 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
           </label>
         </div>
 
-        {/* Frequency: segmented buttons instead of a select */}
-        <div className="flex flex-col gap-1.5">
-          <div id="freq-label" className="text-[13px] font-semibold text-[#C9C8DC]">
+        <div className="flex flex-col gap-1">
+          <div
+            id="freq-label"
+            className="text-sm font-semibold text-nav-active-ink"
+          >
             Repeats
           </div>
           <div role="group" aria-labelledby="freq-label" className="flex gap-2">
@@ -158,8 +150,8 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
                   onClick={() => setForm((prev) => ({ ...prev, frequency: f }))}
                   className={`h-11 flex-1 rounded-xl border text-sm font-semibold transition ${
                     selected
-                      ? "border-[#8B7CFF] bg-[#25213F] text-[#D5CFFF]"
-                      : "border-[#2E2E46] bg-[#141421] text-[#C9C8DC] hover:border-[#3A3560]"
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-line bg-input text-ink hover:bg-hover"
                   }`}
                 >
                   {f}
@@ -169,8 +161,7 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
           </div>
         </div>
 
-        {/* First due date */}
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <label className={labelClass}>
             First due date
             <input
@@ -179,30 +170,29 @@ const RecurringFormModal = ({ onClose, onCreated }) => {
               value={form.nextDueDate}
               onChange={handleChange}
               aria-describedby="due-help"
-              className={fieldClass}
+              className={inputClass}
             />
           </label>
-          <p id="due-help" className="text-[13px] text-[#A9A8C0]">
+          <p id="due-help" className="text-xs text-muted">
             A past date logs the missed payments for you.
           </p>
         </div>
 
-        {/* Actions */}
-        <div className="flex justify-end gap-2.5 pt-1">
+        <div className="flex justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="h-11 rounded-xl border border-[#2E2E46] bg-[#141421] px-5 text-sm font-semibold text-[#E4E0FF] disabled:opacity-50"
+            className="h-11 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-hover disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="h-11 rounded-xl bg-[#8B7CFF] px-5 text-sm font-bold text-[#100D25] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-11 rounded-xl bg-accent px-5 font-bold text-accent-ink disabled:opacity-60"
           >
-            {submitting ? "Saving…" : "Save recurring"}
+            {submitting ? "Saving..." : "Save"}
           </button>
         </div>
       </form>

@@ -116,7 +116,7 @@ const QuickAdd = () => {
   return (
     <section aria-label="Quick add" className="panel flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="panel-title">Quick add</h2>
+        <h2 className="panel-title font-bold">Quick add</h2>
         <span className="text-xs text-muted">
           Type it the way you'd say it, or scan a receipt
         </span>

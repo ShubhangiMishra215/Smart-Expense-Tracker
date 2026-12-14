@@ -79,8 +79,8 @@ const RecentExpenses = () => {
     <section className="panel">
       <div className="mb-2 flex items-start justify-between gap-4">
         <div>
-          <h2 className="panel-title">Recent expenses</h2>
-          <p className="panel-subtitle">Your last 5 transactions</p>
+          <h2 className="panel-title font-bold">Recent expenses</h2>
+          <p className="panel-subtitle text-xs">Your last 5 transactions</p>
         </div>
         <Link to="/transactions" className="panel-link">
           See all

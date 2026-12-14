@@ -30,10 +30,10 @@ const Overview = () => {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(270px,1fr)] [&>section]:min-w-0">
         <WeeklyCard />
-        <Category />
+        <TopExpensesCard  />        
         <RecentExpenses />
         <BudgetsCard />
-        <TopExpensesCard className="lg:col-span-2" />
+        <Category className="lg:col-span-2"/>
       </div>
     </>
   );

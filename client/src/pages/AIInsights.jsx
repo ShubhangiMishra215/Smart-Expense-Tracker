@@ -2,9 +2,10 @@ import { ArrowDown, ArrowUp, Plus, RefreshCcw, Sparkle } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import api from "../utils/api";
 import AddExpenseModal from "../components/AddExpenseModal";
+import PageHeader from "../components/PageHeader";
+import ErrorMessage from "../components/ErrorMessage";
 
 const TOP_K = 5;
-const card = "bg-[#131320] border border-white/10 rounded-2xl p-6";
 
 const formatRupees = (n) =>
   `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -16,44 +17,32 @@ const formatDate = (date) => {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 };
 
-const ErrorMessage = ({ message, onRetry }) => (
-  <div className="py-6">
-    <p className="text-sm text-red-300">{message}</p>
-    <button
-      onClick={onRetry}
-      className="mt-3 px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold"
-    >
-      Try again
-    </button>
-  </div>
-);
-
 const WeeklyChange = ({ percent }) => {
   if (percent === null) {
     return (
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-muted">
         No spending in the previous 7 days to compare
       </p>
     );
   }
   if (percent === 0) {
-    return <p className="text-sm text-gray-400">No change</p>;
+    return <p className="text-sm text-muted">No change</p>;
   }
 
   const increased = percent > 0;
   const Icon = increased ? ArrowUp : ArrowDown;
 
   return (
-    <p className="flex items-center gap-1 text-sm">
+    <p className="flex flex-wrap items-center gap-x-1 text-sm">
       <span
         className={`flex items-center gap-1 font-bold ${
-          increased ? "text-red-300" : "text-emerald-300"
+          increased ? "text-danger" : "text-success"
         }`}
       >
         <Icon size={14} />
         {Math.abs(percent)}%
       </span>
-      <span className="text-gray-400">
+      <span className="text-muted">
         {increased ? "higher" : "lower"} than the previous 7 days
       </span>
     </p>
@@ -144,7 +133,7 @@ const AIInsights = () => {
 
   let summaryContent;
   if (summaryLoading) {
-    summaryContent = <p className="py-6 text-gray-400">Generating…</p>;
+    summaryContent = <p className="state-text">Generating…</p>;
   } else if (summaryError) {
     summaryContent = (
       <ErrorMessage message={summaryError} onRetry={getSummary} />
@@ -152,16 +141,16 @@ const AIInsights = () => {
   } else {
     summaryContent = (
       <>
-        <p className="mt-6 leading-7 text-gray-200">{summary?.summary}</p>
+        <p className="mt-4 leading-7 text-ink">{summary?.summary}</p>
 
         {summary?.tips?.length > 0 && (
-          <div className="mt-5 flex gap-4 rounded-xl border border-[#8B7CFF]/20 bg-[#8B7CFF]/5 p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#8B7CFF]/15 text-[#B7ADFF]">
+          <div className="mt-5 flex gap-4 rounded-xl border border-accent/20 bg-accent/5 p-4">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
               <Sparkle size={16} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-bold">Your next best moves</p>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-gray-400">
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted">
                 {summary.tips.map((tip, index) => (
                   <li key={index}>{tip}</li>
                 ))}
@@ -175,7 +164,7 @@ const AIInsights = () => {
 
   let weeklyContent;
   if (weeklyLoading) {
-    weeklyContent = <p className="py-6 text-gray-400">Loading…</p>;
+    weeklyContent = <p className="state-text">Loading…</p>;
   } else if (weeklyError || !weekly) {
     weeklyContent = (
       <ErrorMessage
@@ -186,23 +175,21 @@ const AIInsights = () => {
   } else {
     weeklyContent = (
       <>
-        <p className="mt-6 text-3xl font-bold">{formatRupees(currentTotal)}</p>
+        <p className="mt-4 text-3xl font-bold">{formatRupees(currentTotal)}</p>
         <div className="mt-2">
           <WeeklyChange percent={weekly.percentChange} />
         </div>
 
-        <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-[#8B7CFF] transition-all duration-500"
+            className="h-full rounded-full bg-accent transition-all duration-500"
             style={{ width: `${barWidth}%` }}
           />
         </div>
 
-        <div className="mt-3 flex justify-between gap-3 text-xs text-gray-400">
+        <div className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted">
           <span>Previous 7 days · {formatRupees(previousTotal)}</span>
-          <span className="text-right">
-            Last 7 days · {formatRupees(currentTotal)}
-          </span>
+          <span>Last 7 days · {formatRupees(currentTotal)}</span>
         </div>
       </>
     );
@@ -210,81 +197,59 @@ const AIInsights = () => {
 
   let topContent;
   if (topKLoading) {
-    topContent = <p className="py-6 text-gray-400">Loading…</p>;
+    topContent = <p className="state-text">Loading…</p>;
   } else if (topKError) {
-    topContent = (
-      <ErrorMessage message={topKError} onRetry={getTopKExpenses} />
-    );
+    topContent = <ErrorMessage message={topKError} onRetry={getTopKExpenses} />;
   } else if (topK.length === 0) {
-    topContent = (
-      <p className="py-6 text-gray-400">No expenses recorded this month.</p>
-    );
+    topContent = <p className="state-text">No expenses recorded this month.</p>;
   } else {
     topContent = topK.map((item, index) => (
       <div
         key={item._id}
-        className="flex items-center justify-between gap-4 border-b border-white/5 py-4 last:border-b-0"
+        className="flex items-center justify-between gap-4 border-b border-line-soft py-4 last:border-b-0 last:pb-0"
       >
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#8B7CFF]/15 text-sm font-bold text-[#B7ADFF]">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-sm font-bold text-accent">
             {index + 1}
           </div>
           <div className="min-w-0">
             <p className="truncate font-semibold">
               {item.description || item.category}
             </p>
-            <p className="text-sm text-gray-400">
+            <p className="text-xs text-muted">
               {item.category} · {formatDate(item.date)}
             </p>
           </div>
         </div>
-        <p className="shrink-0 text-lg font-bold">
-          {formatRupees(item.amount)}
-        </p>
+        <p className="shrink-0 font-bold">{formatRupees(item.amount)}</p>
       </div>
     ));
   }
 
   return (
-    <div>
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <p className="text-[13px] text-gray-400 mb-1">
-            {now.toLocaleDateString("en-IN", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Your AI insights
-          </h1>
-          <p className="text-gray-400 mt-5 text-sm">
-            A clearer picture of your habits, powered by your spending history.
-          </p>
-        </div>
-
+    <>
+      <PageHeader
+        title="Your AI insights"
+        intro="A clearer picture of your habits, powered by your spending history."
+      >
         <button
           onClick={() => setIsExpenseModalOpen(true)}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#8B7CFF] px-5 text-sm font-bold text-[#100D25]"
+          className="btn-primary"
         >
           <Plus size={16} strokeWidth={2.4} />
           Add expense
         </button>
-      </div>
+      </PageHeader>
 
-      <div className="grid gap-5 lg:grid-cols-5">
+      <div className="grid gap-4 lg:grid-cols-5">
         {/* Summary */}
-        <section className={`${card} lg:col-span-3`}>
+        <section className="panel lg:col-span-3">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold">{monthName} money snapshot</h2>
-              <p className="text-sm text-gray-400">
-                AI-generated monthly summary
-              </p>
+            <div className="min-w-0">
+              <h2 className="panel-title font-bold">{monthName} money snapshot</h2>
+              <p className="panel-subtitle">AI-generated monthly summary</p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#8B7CFF]/15 text-[#B7ADFF]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
               <Sparkle size={18} />
             </div>
           </div>
@@ -294,7 +259,7 @@ const AIInsights = () => {
           <button
             onClick={getSummary}
             disabled={summaryLoading}
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#8B7CFF] px-5 text-sm font-bold text-[#100D25] disabled:opacity-50"
+            className="btn-primary mt-5 disabled:opacity-50"
           >
             <RefreshCcw
               size={16}
@@ -305,24 +270,24 @@ const AIInsights = () => {
         </section>
 
         {/* Weekly comparison */}
-        <section className={`${card} lg:col-span-2`}>
-          <h2 className="text-lg font-bold">Weekly comparison</h2>
-          <p className="text-sm text-gray-400">
+        <section className="panel lg:col-span-2">
+          <h2 className="panel-title font-bold">Weekly comparison</h2>
+          <p className="panel-subtitle">
             Last 7 days vs previous 7 days, excluding today
           </p>
           {weeklyContent}
         </section>
 
         {/* Top expenses */}
-        <section className={`${card} lg:col-span-5`}>
-          <div className="flex items-start justify-between gap-4 mb-2">
+        <section className="panel lg:col-span-5">
+          <div className="mb-2 flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold">Top expenses</h2>
-              <p className="text-sm text-gray-400">
+              <h2 className="panel-title font-bold">Top expenses</h2>
+              <p className="panel-subtitle">
                 Your highest individual transactions this month
               </p>
             </div>
-            <span className="shrink-0 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-400">
+            <span className="shrink-0 rounded-full bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent">
               Top {TOP_K}
             </span>
           </div>
@@ -331,12 +296,10 @@ const AIInsights = () => {
       </div>
 
       <AddExpenseModal
-              isOpen={isExpenseModalOpen}
-              onClose={() => setIsExpenseModalOpen(false)}
-              
-            />
-      
-    </div>
+        isOpen={isExpenseModalOpen}
+        onClose={() => setIsExpenseModalOpen(false)}
+      />
+    </>
   );
 };
 

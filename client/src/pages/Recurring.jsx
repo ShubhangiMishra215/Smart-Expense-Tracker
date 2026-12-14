@@ -3,6 +3,7 @@ import api from "../utils/api";
 import { toast } from "react-toastify";
 import { Plus, Trash } from "lucide-react";
 import RecurringFormModal from "../components/RecurringFormModal";
+import PageHeader from "../components/PageHeader";
 
 // Helpers (plain functions, no state)
 const monthlyEquivalent = (rule) => {
@@ -20,14 +21,24 @@ const formatDueDate = (iso) => {
   return due.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 };
 
+const smallBtn =
+  "h-9 rounded-xl border border-line px-4 text-sm font-semibold text-ink transition hover:bg-hover disabled:opacity-50";
+const iconBtn =
+  "grid h-9 w-9 place-items-center rounded-[10px] text-muted transition hover:bg-danger/10 hover:text-danger disabled:opacity-50";
+
 const AddButton = ({ onClick, className = "" }) => (
-  <button
-    onClick={onClick}
-    className={`inline-flex h-11 items-center gap-2 rounded-xl bg-[#8B7CFF] px-5 text-sm font-bold text-[#100D25] ${className}`}
-  >
+  <button onClick={onClick} className={`btn-primary ${className}`}>
     <Plus size={16} strokeWidth={2.4} />
     Add recurring
   </button>
+);
+
+const SummaryCard = ({ label, value, children }) => (
+  <section className="panel">
+    <p className="text-sm text-muted">{label}</p>
+    <p className="mt-3 break-words text-2xl font-bold">{value}</p>
+    <p className="mt-2 text-xs text-muted">{children}</p>
+  </section>
 );
 
 // One row. Gets everything it needs through props.
@@ -41,37 +52,35 @@ const RecurringRow = ({
   onCancelDelete,
   onDelete,
 }) => (
-  <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 border-b border-white/5">
-    <div>
-      <p className="font-semibold">{rule.description}</p>
-      <p className="text-sm text-gray-400">
+  <div className="flex flex-col gap-3 border-b border-line px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-w-0">
+      <p className="truncate font-semibold">{rule.description}</p>
+      <p className="text-sm text-muted">
         {rule.category} · {rule.frequency} ·{" "}
         {rule.isActive ? `Next: ${formatDueDate(rule.nextDueDate)}` : "Paused"}
       </p>
     </div>
 
-    <div className="flex items-center gap-4">
-      <div className="text-right">
+    <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
+      <div className="sm:text-right">
         <p className="font-bold">{formatRupees(rule.amount)}</p>
-        <p className="text-xs text-gray-400">
+        <p
+          className={`text-xs ${rule.isActive ? "text-success" : "text-muted"}`}
+        >
           {rule.isActive ? "Active" : "Paused"}
         </p>
       </div>
 
       {confirming ? (
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-red-300">Delete this rule?</span>
-          <button
-            onClick={onCancelDelete}
-            disabled={busy}
-            className="px-4 py-2 rounded-xl border border-white/10 text-sm"
-          >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-danger">Delete this rule?</span>
+          <button onClick={onCancelDelete} disabled={busy} className={smallBtn}>
             Cancel
           </button>
           <button
             onClick={onDelete}
             disabled={busy}
-            className="px-4 py-2 rounded-xl bg-red-500/20 text-red-300 text-sm font-semibold"
+            className="h-9 rounded-xl bg-danger/10 px-4 text-sm font-semibold text-danger disabled:opacity-50"
           >
             Delete
           </button>
@@ -81,7 +90,7 @@ const RecurringRow = ({
           <button
             onClick={rule.isActive ? onPause : onResume}
             disabled={busy}
-            className="px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold disabled:opacity-50"
+            className={smallBtn}
           >
             {rule.isActive ? "Pause" : "Resume"}
           </button>
@@ -89,9 +98,9 @@ const RecurringRow = ({
             onClick={onAskDelete}
             disabled={busy}
             aria-label={`Delete ${rule.description}`}
-            className="p-2 text-red-300 disabled:opacity-50"
+            className={iconBtn}
           >
-            <Trash size={18} />
+            <Trash size={16} />
           </button>
         </div>
       )}
@@ -214,20 +223,17 @@ const Recurring = () => {
   // First matching case wins: loading, then error, then empty, then the list
   let content;
   if (loading) {
-    content = <p className="p-6 text-gray-400">Loading…</p>;
+    content = <p className="p-6 text-muted">Loading…</p>;
   } else if (error) {
     content = (
-      <div className="p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="font-semibold">Couldn't load your recurring expenses</p>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-muted">
             Check your connection and try again.
           </p>
         </div>
-        <button
-          onClick={getRecurringExpenses}
-          className="px-4 py-2 rounded-xl border border-white/10 text-sm font-semibold"
-        >
+        <button onClick={getRecurringExpenses} className="btn-secondary">
           Try again
         </button>
       </div>
@@ -236,7 +242,7 @@ const Recurring = () => {
     content = (
       <div className="p-10 text-center">
         <p className="text-lg font-bold">No recurring expenses yet</p>
-        <p className="text-sm text-gray-400 mt-1">
+        <p className="mt-1 text-sm text-muted">
           Add subscriptions, rent or bills once and Moneta logs them on every
           due date.
         </p>
@@ -249,7 +255,7 @@ const Recurring = () => {
         {activeRules.map(renderRow)}
         {pausedRules.length > 0 && (
           <>
-            <p className="px-5 py-2 text-xs font-semibold text-gray-400 bg-white/5">
+            <p className="bg-white/5 px-5 py-2 text-xs font-semibold text-muted">
               PAUSED · {pausedRules.length}
             </p>
             {pausedRules.map(renderRow)}
@@ -260,64 +266,37 @@ const Recurring = () => {
   }
 
   return (
-    <div>
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <p className="text-[13px] text-gray-400 mb-1">
-            {new Date().toLocaleDateString("en-IN", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">Recurring</h1>
-          <p className="text-gray-400 mt-5 text-sm">
-            Subscriptions and repeat payments, logged automatically on their due
-            date.
-          </p>
-        </div>
-
+    <>
+      <PageHeader
+        title="Recurring"
+        intro="Subscriptions and repeat payments, logged automatically on their due date."
+      >
         <AddButton onClick={() => setShowForm(true)} />
+      </PageHeader>
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard label="Monthly recurring total" value={formatRupees(monthlyTotal)}>
+          Weekly and yearly converted to monthly
+        </SummaryCard>
+
+        <SummaryCard label="Next 7 days" value={formatRupees(dueSoonTotal)}>
+          {dueSoon.length} upcoming {dueSoon.length === 1 ? "payment" : "payments"}
+        </SummaryCard>
+
+        <SummaryCard label="Active schedules" value={activeRules.length}>
+          {countBy("Monthly")} monthly · {countBy("Weekly")} weekly ·{" "}
+          {countBy("Yearly")} yearly
+        </SummaryCard>
+
+        <SummaryCard label="Paused" value={pausedRules.length}>
+          Resume anytime
+        </SummaryCard>
       </div>
 
-      <div className="flex flex-wrap gap-4 mb-6">
-        <div className="flex-1 min-w-[200px] bg-[#131320] border border-white/10 rounded-2xl p-5">
-          <p className="text-sm text-gray-400">Monthly recurring total</p>
-          <p className="text-3xl font-bold mt-2">{formatRupees(monthlyTotal)}</p>
-          <p className="text-sm text-gray-400 mt-1">
-            Weekly and yearly converted to monthly
-          </p>
-        </div>
-
-        <div className="flex-1 min-w-[200px] bg-[#131320] border border-white/10 rounded-2xl p-5">
-          <p className="text-sm text-gray-400">Next 7 days</p>
-          <p className="text-3xl font-bold mt-2">{formatRupees(dueSoonTotal)}</p>
-          <p className="text-sm text-gray-400 mt-1">
-            {dueSoon.length} upcoming {dueSoon.length === 1 ? "payment" : "payments"}
-          </p>
-        </div>
-
-        <div className="flex-1 min-w-[200px] bg-[#131320] border border-white/10 rounded-2xl p-5">
-          <p className="text-sm text-gray-400">Active schedules</p>
-          <p className="text-3xl font-bold mt-2">{activeRules.length}</p>
-          <p className="text-sm text-gray-400 mt-1">
-            {countBy("Monthly")} monthly · {countBy("Weekly")} weekly ·{" "}
-            {countBy("Yearly")} yearly
-          </p>
-        </div>
-
-        <div className="flex-1 min-w-[200px] bg-[#131320] border border-white/10 rounded-2xl p-5">
-          <p className="text-sm text-gray-400">Paused</p>
-          <p className="text-3xl font-bold mt-2">{pausedRules.length}</p>
-          <p className="text-sm text-gray-400 mt-1">Resume anytime</p>
-        </div>
-      </div>
-
-      <section className="bg-[#131320] border border-white/10 rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-white/10">
-          <h2 className="text-lg font-bold">Your recurring expenses</h2>
-          <p className="text-sm text-gray-400">Sorted by next due date.</p>
+      <section className="panel overflow-hidden p-0!">
+        <div className="border-b border-line px-5 py-4">
+          <h2 className="panel-title">Your recurring expenses</h2>
+          <p className="text-sm text-muted">Sorted by next due date.</p>
         </div>
         {content}
       </section>
@@ -328,7 +307,7 @@ const Recurring = () => {
           onCreated={(rule) => setRecurringExpenses((prev) => [...prev, rule])}
         />
       )}
-    </div>
+    </>
   );
 };
 

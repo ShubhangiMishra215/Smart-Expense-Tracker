@@ -237,7 +237,7 @@ const Groups = () => {
           <section className="panel">
             <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="panel-title">Your groups</h2>
+                <h2 className="panel-title font-bold">Your groups</h2>
                 <p className="panel-subtitle">Shared spending and member balances</p>
               </div>
               <button onClick={() => setIsCreateOpen(true)} className="btn-secondary">
@@ -296,7 +296,7 @@ const Groups = () => {
           <section className="panel">
             <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="panel-title">Suggested settlements</h2>
+                <h2 className="panel-title font-bold">Suggested settlements</h2>
                 <p className="panel-subtitle">
                   Settle all group balances with fewer transfers
                 </p>

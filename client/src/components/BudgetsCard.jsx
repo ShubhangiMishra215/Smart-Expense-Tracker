@@ -97,8 +97,8 @@ const BudgetsCard = () => {
     <section className="panel">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="panel-title">Budgets</h2>
-          <p className="panel-subtitle">{month} so far</p>
+          <h2 className="panel-title font-bold">Budgets</h2>
+          <p className="panel-subtitle text-xs">{month} so far</p>
         </div>
         <Link to="/budgets" className="panel-link">
           Manage

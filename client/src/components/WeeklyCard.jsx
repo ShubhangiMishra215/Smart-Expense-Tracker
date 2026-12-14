@@ -105,8 +105,8 @@ const WeeklyCard = ({ className = "" }) => {
 
   return (
     <section className={`panel ${className}`}>
-      <h2 className="panel-title">Weekly comparison</h2>
-      <p className="panel-subtitle">
+      <h2 className="panel-title font-bold">Weekly comparison</h2>
+      <p className="panel-subtitle text-xs">
         Last 7 days vs previous 7 days, excluding today
       </p>
       {content}

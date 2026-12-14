@@ -70,8 +70,8 @@ const CategoryBreakdown = () => {
 
   return (
     <section className="panel">
-      <h2 className="panel-title">Spending by category</h2>
-      <p className="panel-subtitle">{month} so far</p>
+      <h2 className="panel-title font-bold">Spending by category</h2>
+      <p className="panel-subtitle text-xs">{month} so far</p>
       {content}
     </section>
   );

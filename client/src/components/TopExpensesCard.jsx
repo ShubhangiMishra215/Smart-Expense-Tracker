@@ -82,8 +82,8 @@ const TopExpensesCard = ({ className = "" }) => {
     <section className={`panel ${className}`}>
       <div className="mb-2 flex items-start justify-between gap-4">
         <div>
-          <h2 className="panel-title">Top expenses</h2>
-          <p className="panel-subtitle">
+          <h2 className="panel-title font-bold">Top expenses</h2>
+          <p className="panel-subtitle text-xs">
             Your highest individual transactions this month
           </p>
         </div>
