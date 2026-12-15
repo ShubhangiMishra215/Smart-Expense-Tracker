@@ -130,7 +130,7 @@ const Budgets = () => {
           <p className="state-text">
             No budgets yet. Set a monthly limit for a category to start tracking.
           </p>
-          <button onClick={openCreate} className="btn-primary mb-4">
+          <button onClick={openCreate} className="btn-primary my-4">
             <Plus size={16} strokeWidth={2.4} />
             Create category budget
           </button>

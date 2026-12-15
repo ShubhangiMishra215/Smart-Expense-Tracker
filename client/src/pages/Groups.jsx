@@ -226,7 +226,7 @@ const Groups = () => {
           <p className="state-text">
             No groups yet. Create your first group to start splitting expenses.
           </p>
-          <button onClick={() => setIsCreateOpen(true)} className="btn-primary mb-4">
+          <button onClick={() => setIsCreateOpen(true)} className="btn-primary my-4">
             <Plus size={16} />
             Create group
           </button>
