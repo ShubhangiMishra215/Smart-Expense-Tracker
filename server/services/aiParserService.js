@@ -1,6 +1,23 @@
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv/config";
 import AppError from "../utils/AppError.js";
+import { withRetry, isDailyQuotaError } from "../utils/withRetry.js";
+
+const toAppError = (error) => {
+  if (isDailyQuotaError(error)) {
+    return new AppError(
+      "AI limit reached for today. Please try again later.",
+      429,
+    );
+  }
+  if (error.status === 503 || error.status === 429) {
+    return new AppError(
+      "AI service is busy. Please try again in a minute.",
+      503,
+    );
+  }
+  return new AppError("AI service unavailable", 502);
+};
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const CATEGORIES = [
@@ -64,21 +81,20 @@ export const parseExpenseText = async (text) => {
   let interaction;
 
   try {
-    interaction = await ai.interactions.create({
-      model: "gemini-3.8-flash",
-      input: prompt,
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: schema,
-      },
-    });
+    interaction = await withRetry(() =>
+      ai.interactions.create({
+        model: "gemini-3.8-flash",
+        input: prompt,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: schema,
+        },
+      }),
+    );
   } catch (error) {
     console.error("Error parsing expense text:", error);
-    if (error.status === 429) {
-      throw new AppError("Rate limit exceeded. Please try again later.", 429);
-    }
-    throw new AppError("AI service unavailable", 502);
+    throw toAppError(error);
   }
 
   let parsed;
@@ -129,25 +145,24 @@ ${
 }
 Write "tips": exactly 3 short, specific tips based on the categories shown.
 Rules: use only the numbers provided, do not invent figures, say "spending" and never "budget" (no budget data is provided), no markdown.`;
-  
-let interaction;
+
+  let interaction;
 
   try {
-    interaction = await ai.interactions.create({
-      model: "gemini-3.8-flash",
-      input: prompt,
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: summarySchema, // was `schema`, which is the array schema for expenses
-      },
-    });
+    interaction = await withRetry(() =>
+      ai.interactions.create({
+        model: "gemini-3.8-flash",
+        input: prompt,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: summarySchema,
+        },
+      }),
+    );
   } catch (error) {
     console.error("Error generating summary:", error);
-    if (error.status === 429) {
-      throw new AppError("Rate limit exceeded. Please try again later.", 429);
-    }
-    throw new AppError("AI service unavailable", 502);
+    throw toAppError(error);
   }
 
   let parsed;
@@ -169,6 +184,7 @@ let interaction;
   return { summary: parsed.summary, tips: parsed.tips };
 };
 
+
 export const parseReceipt = async (image) => {
   const today = new Date().toLocaleDateString("en-CA", {
     timeZone: "Asia/Kolkata",
@@ -184,40 +200,36 @@ export const parseReceipt = async (image) => {
   let interaction;
 
   try {
-    interaction = await ai.interactions.create({
-      model: "gemini-3.8-flash",
-      input: [
-        { type: "text", text: prompt },
-        {
-          type: "image",
-          data: image.buffer.toString("base64"),
-          mime_type: image.mimetype,
+    interaction = await withRetry(() =>
+      ai.interactions.create({
+        model: "gemini-3.8-flash",
+        input: [
+          { type: "text", text: prompt },
+          {
+            type: "image",
+            data: image.buffer.toString("base64"),
+            mime_type: image.mimetype,
+          },
+        ],
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: receiptSchema,
         },
-      ],
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: receiptSchema,
-      },
-    });
+      }),
+    );
   } catch (error) {
     console.error("Error parsing receipt:", error);
-    if (error.status === 429) {
-      throw new AppError("Rate limit exceeded. Please try again later.", 429);
-    }
-    throw new AppError("AI service unavailable", 502);
+    throw toAppError(error);
   }
-
   let parsed;
   try {
     parsed = JSON.parse(interaction.output_text);
-    
   } catch (error) {
     throw new AppError("Could not understand the AI response", 502);
   }
-  console.log("RAW:", interaction.output_text);
 
-    const validDate =
+  const validDate =
     typeof parsed.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(parsed.date) &&
     !isNaN(new Date(parsed.date).getTime());
@@ -231,6 +243,7 @@ export const parseReceipt = async (image) => {
     date: validDate ? parsed.date : today,
     dateAssumed: !validDate,
     category: CATEGORIES.includes(parsed.category) ? parsed.category : "Others",
-    description: typeof parsed.description === "string" ? parsed.description : "",
+    description:
+      typeof parsed.description === "string" ? parsed.description : "",
   };
 };
