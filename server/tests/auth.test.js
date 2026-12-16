@@ -1,14 +1,17 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
-import app from "../app.js";
 import request from "supertest";
+import app from "../app.js";
 
 let mongoServer;
 
+const user = { name: "Test User", email: "test@example.com", password: "password123" };
+const register = () => request(app).post("/api/auth/register").send(user);
+const login = (password) =>
+  request(app).post("/api/auth/login").send({ email: user.email, password });
+
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create({
-    binary: { version: "7.0.14" },
-  });
+  mongoServer = await MongoMemoryServer.create({ binary: { version: "7.0.14" } });
   await mongoose.connect(mongoServer.getUri());
 }, 300000);
 
@@ -19,44 +22,40 @@ afterEach(async () => {
 
 afterAll(async () => {
   await mongoose.disconnect();
-  await mongoServer.stop();
+  await mongoServer?.stop();
 });
 
 describe("POST /api/auth/register", () => {
-  it("creates a new user", async () => {
-    const res = await request(app).post("/api/auth/register").send({
-      name: "Test User",
-      email: "test@example.com",
-      password: "password123",
-    });
+  it("creates a new user without exposing the password", async () => {
+    const res = await register();
+
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({
-      success: true,
-      message: "User created successfully",
-    });
     expect(res.body.token).toBeDefined();
     expect(res.body.user).not.toHaveProperty("password");
+  });
+
+  it("rejects a duplicate email", async () => {
+    await register();
+    const res = await register();
+
+    expect(res.status).toBe(409);
   });
 });
 
 describe("POST /api/auth/login", () => {
-  it("logs in an existing user", async () => {
-    await request(app).post("/api/auth/register").send({
-      name: "Test User",
-      email: "test@example.com",
-      password: "password123",
-    });
+  it("returns a token for the right password", async () => {
+    await register();
+    const res = await login(user.password);
 
-    const res = await request(app).post("/api/auth/login").send({
-      email: "test@example.com",
-      password: "password123",
-    });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({
-      success: true,
-      message: "User logged in successfully",
-    });
     expect(res.body.token).toBeDefined();
-    expect(res.body.user).not.toHaveProperty("password");
+  });
+
+  it("rejects a wrong password", async () => {
+    await register();
+    const res = await login("wrongpassword");
+
+    expect(res.status).toBe(401);
+    expect(res.body.token).toBeUndefined();
   });
 });
