@@ -1,26 +1,27 @@
 # Smart Expense Tracker
 
-A full-stack MERN app to track expenses, scan receipts with AI, manage budgets and split group bills.
+A full-stack MERN application to manage personal expenses, scan receipts using AI, track budgets, automate recurring expenses, and split bills with friends.
 
 🚀 **[View Live Demo](https://smart-expense-tracker-liard-pi.vercel.app)**
-*The backend runs on Render's free tier, so the first request may be slow.*
+
+*Note: The backend runs on Render's free tier, so the first request may take a little longer due to server spin-up.*
 
 ![Overview](screenshots/overview.png)
 
 ## Features
 
-- **Natural-language entry:** type an expense in plain English and Gemini parses it
-- **Receipt scanning:** upload a receipt image and the expense is saved automatically
-- **Learned categories:** remembers your category corrections
-- **Budgets:** monthly limits per category with alerts
-- **Recurring expenses:** weekly, monthly and yearly rules, with pause and resume
-- **Group splitting:** equal splits, balances, settlements and suggested payments
-- **Insights:** category breakdown, top expenses, weekly comparison and AI monthly summary
+- **Natural-language Expense Entry:** Add expenses using plain English. Google Gemini extracts the relevant expense details automatically.
+- **AI Receipt Scanning:** Upload receipt images and automatically extract expense information.
+- **Learned Categories:** Remembers user category corrections to improve future expense categorization.
+- **Budget Management:** Set monthly spending limits for individual categories and receive threshold alerts.
+- **Recurring Expenses:** Create weekly, monthly, and yearly recurring expense rules with pause and resume functionality.
+- **Group Expense Splitting:** Split bills equally, track balances, record settlements, and generate suggested payments.
+- **Spending Insights:** Explore category breakdowns, top expenses, weekly comparisons, and AI-generated monthly summaries.
 
 ## Screenshots
 
 ### AI Insights
-![AI insights](screenshots/ai-insights.png)
+![AI Insights](screenshots/ai-insights.png)
 
 ### Groups & Splits
 ![Groups](screenshots/groups.png)
@@ -28,50 +29,75 @@ A full-stack MERN app to track expenses, scan receipts with AI, manage budgets a
 ### Budgets
 ![Budgets](screenshots/budgets.png)
 
+## Architecture
+
+The application follows a client-server architecture:
+
+- **Frontend:** React application communicates with the backend through REST APIs.
+- **Backend:** Express.js handles routing, authentication, validation, and business logic.
+- **Database:** MongoDB stores user accounts, expenses, budgets, groups, and related data.
+- **AI Integration:** Google Gemini powers natural-language expense parsing, receipt processing, and monthly insights.
+- **File Storage:** Cloudinary handles receipt image storage.
+- **Background Jobs:** node-cron manages recurring expense processing.
+
 ## Tech Stack
 
-| Layer | Tools |
+| Layer | Technologies |
 | --- | --- |
 | Frontend | React, Vite, Tailwind CSS, React Router, Axios |
-| Backend | Node.js, Express, MongoDB, Mongoose, JWT |
-| Services | Google Gemini, Cloudinary, node-cron |
+| Backend | Node.js, Express.js, MongoDB, Mongoose, JWT |
+| AI & Services | Google Gemini, Cloudinary, node-cron |
 | Testing | Jest, Supertest, mongodb-memory-server |
-| Deployment | Vercel (client), Render (server) |
+| Deployment | Vercel (Frontend), Render (Backend) |
 
 ## Technical Highlights
 
-- **Settlement suggestions:** greedy algorithm that settles a group in at most n−1 payments
-- **Top-K expenses:** min-heap
-- **Money accuracy:** split calculations use integer paise to avoid floating-point errors
-- **Reliable AI calls:** retry with backoff and per-user rate limits
-- **Recurring jobs:** catches up on missed cycles and guards against duplicates
+- **Greedy Settlement Algorithm:** Generates optimized group settlement suggestions, settling balances in at most n−1 transactions.
+- **Top-K Expenses:** Uses a min-heap to efficiently identify the highest expenses.
+- **Financial Precision:** Performs split calculations using integer paise to avoid floating-point precision errors.
+- **Reliable AI Integration:** Implements retry with exponential backoff and per-user rate limiting for AI requests.
+- **Recurring Expense Automation:** Handles missed recurring cycles and prevents duplicate expense generation.
 
 ## Run Locally
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ShubhangiMishra215/Smart-Expense-Tracker.git
 cd Smart-Expense-Tracker
 ```
 
-**Server**
+### 2. Start the Backend
 
 ```bash
 cd server
 npm install
-cp .env.example .env   # fill in your values
+cp .env.example .env
+```
+
+Configure the required environment variables in the `.env` file, then run:
+
+```bash
 npm run dev
 ```
 
-**Client** (in a second terminal, from the root)
+### 3. Start the Frontend
+
+Open a second terminal from the project root:
 
 ```bash
 cd client
 npm install
 cp .env.example .env
+```
+
+Configure the frontend environment variables and run:
+
+```bash
 npm run dev
 ```
 
-The app runs at http://localhost:5173.
+The application should now be available at the local Vite development URL.
 
 ## Tests
 
