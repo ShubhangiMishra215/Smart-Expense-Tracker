@@ -7,7 +7,7 @@ const expenseRouter = express.Router();
 expenseRouter.use(authenticate)
 
 expenseRouter.post('/', createExpense);
-expenseRouter.get('/',aiDailyLimiter, getExpenses);
+expenseRouter.get('/', getExpenses);
 
 expenseRouter.post('/parse', aiLimiter,aiDailyLimiter, parseExpenseTextController);
 
