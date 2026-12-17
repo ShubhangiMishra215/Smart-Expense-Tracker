@@ -10,9 +10,7 @@ export const startRecurringJob = () => {
     async () => {
       try {
         const dueRules = await getDueRecurringExpenses();
-        console.log(dueRules.length);
-        console.log("Run it daily");
-
+        
         for (const rule of dueRules) {
           try {
             await processRule(rule);
