@@ -2,7 +2,7 @@
 
 A full-stack MERN app to track expenses, scan receipts with AI, manage budgets and split group bills.
 
-**Live demo:** <your Vercel URL>
+**Live demo:** <https://smart-expense-tracker-liard-pi.vercel.app>
 *The backend runs on Render's free tier, so the first request may be slow.*
 
 ![Overview](screenshots/overview.png)
