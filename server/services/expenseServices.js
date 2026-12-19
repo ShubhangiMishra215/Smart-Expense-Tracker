@@ -48,8 +48,6 @@ export const fetchExpenses = async (userId, filterData) => {
     Expense.countDocuments(query),
   ]);
 
-  console.log("search:", search, "query:", query);
-
   return {
     expenses,
     total,
