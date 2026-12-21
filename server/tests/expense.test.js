@@ -4,8 +4,6 @@ import request from "supertest";
 import app from "../app.js";
 import CategoryRule from "../models/CategoryRule.js";
 
-let mongoServer;
-
 const user = {
   name: "Test User",
   email: "test@example.com",
@@ -43,6 +41,8 @@ const getExpense = (token, id) =>
   request(app)
     .get(`/api/expenses/${id}`)
     .set("Authorization", `Bearer ${token}`);
+
+let mongoServer;
 
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create({
