@@ -112,6 +112,62 @@ describe("POST /api/groups", () => {
   });
 });
 
+describe("GET /api/groups", () => {
+  const list = (person) =>
+    request(app)
+      .get("/api/groups")
+      .set("Authorization", `Bearer ${person.body.token}`);
+
+  beforeEach(async () => {
+    const created = await request(app)
+      .post("/api/groups")
+      .send({ name: "Manali", members: [b.body.user._id, d.body.user._id] })
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(created.status).toBe(201);
+    groupId = created.body.group._id;
+
+    const expense = await request(app)
+      .post(`/api/groups/${groupId}/expenses`)
+      .send({
+        category: "Leisure",
+        payer: a.body.user._id,
+        amount: 900,
+        splitType: "equal",
+        participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
+      })
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(expense.status).toBe(201);
+  });
+
+  it("returns counts and the user's own net balance", async () => {
+    const resA = await list(a);
+    expect(resA.status).toBe(200);
+    expect(resA.body.groups).toHaveLength(1);
+    expect(resA.body.groups[0]).toMatchObject({
+      id: groupId,
+      name: "Manali",
+      memberCount: 3,
+      expenseCount: 1,
+      netBalance: 600,
+    });
+
+    const resB = await list(b);
+    expect(resB.body.groups[0].netBalance).toBe(-300);
+  });
+
+  it("does not show groups to a non-member", async () => {
+    const e = await registerUser({ name: "User E", email: "e@example.com" });
+    const res = await list(e);
+    expect(res.status).toBe(200);
+    expect(res.body.groups).toEqual([]);
+  });
+
+  it("rejects no token", async () => {
+    const res = await request(app).get("/api/groups");
+    expect(res.status).toBe(401);
+  });
+});
+
 let groupId;
 
 describe("POST /api/groups/:id/expenses", () => {
@@ -460,7 +516,7 @@ describe("POST /api/groups/:id/settlements", () => {
     expect(res.status).toBe(400);
   });
 
-  it("rejects an expense with non-member request", async () => {
+  it("rejects a settlement with non-member request", async () => {
     const e = await registerUser({ name: "User E", email: "e@example.com" });
     const res = await request(app)
       .post(`/api/groups/${groupId}/settlements`)
@@ -473,7 +529,7 @@ describe("POST /api/groups/:id/settlements", () => {
     expect(res.status).toBe(400);
   });
 
-  it("rejects an expense with no token", async () => {
+  it("rejects a request with no token", async () => {
     const res = await request(app)
       .post(`/api/groups/${groupId}/settlements`)
       .send({
@@ -484,7 +540,7 @@ describe("POST /api/groups/:id/settlements", () => {
     expect(res.status).toBe(401);
   });
 
-  it("rejects an expense with unknown groupID", async () => {
+  it("rejects an request with unknown groupID", async () => {
     const fakeId = new mongoose.Types.ObjectId().toString();
     const res = await request(app)
       .post(`/api/groups/${fakeId}/settlements`)
@@ -504,5 +560,135 @@ describe("POST /api/groups/:id/settlements", () => {
       .send({ from: b.body.user._id, to: a.body.user._id, amount: 100 })
       .set("Authorization", `Bearer ${e.body.token}`);
     expect(res.status).toBe(403);
+  });
+});
+
+describe("GET /api/groups/:id/settlements/suggestions", () => {
+  const auth = () => ({ Authorization: `Bearer ${a.body.token}` });
+
+  const addExpense = async (gid, payer, amount, people) => {
+    const res = await request(app)
+      .post(`/api/groups/${gid}/expenses`)
+      .send({
+        category: "Leisure",
+        payer: payer.body.user._id,
+        amount,
+        splitType: "equal",
+        participantIds: people.map((p) => p.body.user._id),
+      })
+      .set(auth());
+    expect(res.status).toBe(201);
+  };
+
+  const settle = async (gid, from, to, amount) => {
+    const res = await request(app)
+      .post(`/api/groups/${gid}/settlements`)
+      .send({ from, to, amount })
+      .set(auth());
+    expect(res.status).toBe(201);
+  };
+
+  const suggest = (gid) =>
+    request(app).get(`/api/groups/${gid}/settlements/suggestions`).set(auth());
+
+  beforeEach(async () => {
+    const created = await request(app)
+      .post("/api/groups")
+      .send({ name: "Manali", members: [b.body.user._id, d.body.user._id] })
+      .set(auth());
+    expect(created.status).toBe(201);
+    groupId = created.body.group._id;
+  });
+
+  it("returns an empty list when there are no expenses", async () => {
+    const res = await suggest(groupId);
+    expect(res.status).toBe(200);
+    expect(res.body.result).toEqual([]);
+  });
+
+  it("suggests that both debtors pay the payer", async () => {
+    await addExpense(groupId, a, 900, [a, b, d]);
+    const res = await suggest(groupId);
+    expect(res.status).toBe(200);
+    expect(res.body.result).toHaveLength(2);
+    expect(res.body.result).toEqual(
+      expect.arrayContaining(
+        [b, d].map((p) =>
+          expect.objectContaining({
+            from: p.body.user._id,
+            to: a.body.user._id,
+            amount: 300,
+          }),
+        ),
+      ),
+    );
+  });
+
+  it("drops a debtor who has settled, then empties", async () => {
+    await addExpense(groupId, a, 900, [a, b, d]);
+
+    await settle(groupId, b.body.user._id, a.body.user._id, 300);
+    let res = await suggest(groupId);
+    expect(res.body.result).toHaveLength(1);
+    expect(res.body.result[0]).toMatchObject({
+      from: d.body.user._id,
+      to: a.body.user._id,
+      amount: 300,
+    });
+
+    await settle(groupId, d.body.user._id, a.body.user._id, 300);
+    res = await suggest(groupId);
+    expect(res.body.result).toEqual([]);
+  });
+
+  it("handles two creditors", async () => {
+    const e = await registerUser({ name: "User E", email: "e@example.com" });
+    const created = await request(app)
+      .post("/api/groups")
+      .send({
+        name: "Goa",
+        members: [b.body.user._id, d.body.user._id, e.body.user._id],
+      })
+      .set(auth());
+    expect(created.status).toBe(201);
+    const gid = created.body.group._id;
+
+    await addExpense(gid, a, 400, [a, b, d, e]);
+    await addExpense(gid, b, 400, [a, b, d, e]);
+
+    const res = await suggest(gid);
+    expect(res.status).toBe(200);
+    expect(res.body.result.length).toBeLessThanOrEqual(3);
+
+    for (const { from, to, amount } of res.body.result) {
+      await settle(gid, from, to, amount);
+    }
+
+    const after = await request(app)
+      .get(`/api/groups/${gid}/balances`)
+      .set(auth());
+    for (const person of [a, b, d, e]) {
+      expect(balanceOf(after, person)).toBe(0);
+    }
+  });
+
+  it("rejects no token", async () => {
+    const res = await request(app).get(
+      `/api/groups/${groupId}/settlements/suggestions`,
+    );
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a non-member", async () => {
+    const e = await registerUser({ name: "User E", email: "e@example.com" });
+    const res = await request(app)
+      .get(`/api/groups/${groupId}/settlements/suggestions`)
+      .set("Authorization", `Bearer ${e.body.token}`);
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects an unknown group", async () => {
+    const res = await suggest(new mongoose.Types.ObjectId().toString());
+    expect(res.status).toBe(404);
   });
 });
