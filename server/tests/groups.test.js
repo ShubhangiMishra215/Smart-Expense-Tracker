@@ -14,6 +14,9 @@ const registerUser = (overrides = {}) =>
     .post("/api/auth/register")
     .send({ ...user1, ...overrides });
 
+const balanceOf = (res, person) =>
+  res.body.balances.find((x) => x.user === person.body.user._id).balance;
+
 let mongoServer;
 let a, b, d;
 
@@ -136,7 +139,7 @@ describe("POST /api/groups/:id/expenses", () => {
         participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
       })
       .set("Authorization", `Bearer ${a.body.token}`);
-      console.log(res.body);
+    console.log(res.body);
     expect(res.status).toBe(201);
   });
 
@@ -215,6 +218,129 @@ describe("POST /api/groups/:id/expenses", () => {
         splitType: "equal",
         participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
       })
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("GET /api/groups/:id/balances", () => {
+  beforeEach(async () => {
+    const body = {
+      name: "Manali",
+      members: [b.body.user._id, d.body.user._id],
+    };
+    const created = await request(app)
+      .post("/api/groups")
+      .send(body)
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(created.status).toBe(201);
+    groupId = created.body.group._id;
+  });
+
+  it("return no expenses", async () => {
+    const res = await request(app)
+      .get(`/api/groups/${groupId}/balances`)
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(balanceOf(res, a)).toBe(0);
+    expect(balanceOf(res, b)).toBe(0);
+    expect(balanceOf(res, d)).toBe(0);
+  });
+
+  it("split equally", async () => {
+    const split = await request(app)
+      .post(`/api/groups/${groupId}/expenses`)
+      .send({
+        category: "Leisure",
+        payer: a.body.user._id,
+        amount: 900,
+        splitType: "equal",
+        participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
+      })
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(split.status).toBe(201);
+
+    const res = await request(app)
+      .get(`/api/groups/${groupId}/balances`)
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(res.status).toBe(200);
+    expect(balanceOf(res, a)).toBe(600);
+    expect(balanceOf(res, b)).toBe(-300);
+    expect(balanceOf(res, d)).toBe(-300);
+  });
+
+  it("split equally with leftover paisa", async () => {
+    const split = await request(app)
+      .post(`/api/groups/${groupId}/expenses`)
+      .send({
+        category: "Leisure",
+        payer: a.body.user._id,
+        amount: 100,
+        splitType: "equal",
+        participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
+      })
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(split.status).toBe(201);
+
+    const res = await request(app)
+      .get(`/api/groups/${groupId}/balances`)
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(res.status).toBe(200);
+    expect(balanceOf(res, a)).toBe(66.66);
+    expect(balanceOf(res, b)).toBe(-33.33);
+    expect(balanceOf(res, d)).toBe(-33.33);
+  });
+
+  it("checks balance when there are two payers", async () => {
+    const payer1 = await request(app)
+      .post(`/api/groups/${groupId}/expenses`)
+      .send({
+        category: "Leisure",
+        payer: a.body.user._id,
+        amount: 100,
+        splitType: "equal",
+        participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
+      })
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(payer1.status).toBe(201);
+
+    const payer2 = await request(app)
+      .post(`/api/groups/${groupId}/expenses`)
+      .send({
+        category: "Leisure",
+        payer: b.body.user._id,
+        amount: 100,
+        splitType: "equal",
+        participantIds: [a.body.user._id, b.body.user._id, d.body.user._id],
+      })
+      .set("Authorization", `Bearer ${b.body.token}`);
+    expect(payer2.status).toBe(201);
+
+    const res = await request(app)
+      .get(`/api/groups/${groupId}/balances`)
+      .set("Authorization", `Bearer ${a.body.token}`);
+    expect(res.status).toBe(200);
+    expect(balanceOf(res, a)).toBe(33.33);
+    expect(balanceOf(res, b)).toBe(33.33);
+    expect(balanceOf(res, d)).toBe(-66.66);
+  });
+
+  it("rejects expense without token", async () => {
+    const res = await request(app).get(`/api/groups/${groupId}/balances`);
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a non-member", async () => {
+    const e = await registerUser({ name: "User E", email: "e@example.com" });
+    const res = await request(app)
+      .get(`/api/groups/${groupId}/balances`)
+      .set("Authorization", `Bearer ${e.body.token}`);
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects unknown group id", async () => {
+    const fakeId = new mongoose.Types.ObjectId().toString();
+    const res = await request(app)
+      .get(`/api/groups/${fakeId}/balances`)
       .set("Authorization", `Bearer ${a.body.token}`);
     expect(res.status).toBe(404);
   });
