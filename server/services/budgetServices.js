@@ -16,7 +16,7 @@ export const upsertBudget = async (userId, budgetData) => {
       category,
     },
     { limit },
-    { upsert: true, new: true, runValidators: true },
+    { upsert: true, returnDocument: 'after', runValidators: true },
   );
 
   return budget;

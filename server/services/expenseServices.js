@@ -20,8 +20,6 @@ export const addExpense = async (userId, expenseData) => {
 // services/expenseServices.js
 export const fetchExpenses = async (userId, filterData) => {
   const { filter, startDate, endDate,search} = filterData;
-  console.log("filterData:", filterData);
-
   const page = Math.max(parseInt(filterData.page) || 1, 1);
   const limit = Math.min(Math.max(parseInt(filterData.limit) || 10, 1), 50);
 
@@ -78,7 +76,7 @@ export const changeExpense = async (expenseId, userId, expenseData) => {
       description,
       date,
     },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 
   if (category && category != oldCategory) {
@@ -88,7 +86,7 @@ export const changeExpense = async (expenseId, userId, expenseData) => {
         await CategoryRule.findOneAndUpdate(
           { user: userId, keyword },
           { category },
-          { upsert: true, new: true, runValidators: true },
+          {upsert:true, returnDocument: 'after', runValidators: true },
         );
       }
     }
