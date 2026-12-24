@@ -1,0 +1,14 @@
+[
+  { "id": 1,  "input": "spent 250 on lunch today", "expected": { "amount": 250, "categories": ["Food"], "daysAgo": 0 } },
+  { "id": 2,  "input": "paid 1200 electricity bill", "expected": { "amount": 1200, "categories": ["Utilities"], "daysAgo": 0 } },
+  { "id": 3,  "input": "uber to college 180 yesterday", "expected": { "amount": 180, "categories": ["Transport"], "daysAgo": 1 } },
+  { "id": 4,  "input": "bought a t-shirt for 599 3 days ago", "expected": { "amount": 599, "categories": ["Clothing"], "daysAgo": 3 } },
+  { "id": 5,  "input": "kal sabzi pe 140 rupaye kharch kiye", "expected": { "amount": 140, "categories": ["Groceries"], "daysAgo": 1 } },
+  { "id": 6,  "input": "new earphones 1.2k", "expected": { "amount": 1200, "categories": ["Electronics"], "daysAgo": 0 } },
+  { "id": 7,  "input": "spnt 90 on cofee", "expected": { "amount": 90, "categories": ["Food"], "daysAgo": 0 } },
+  { "id": 8,  "input": "movie tickets ₹450.50", "expected": { "amount": 450.5, "categories": ["Leisure"], "daysAgo": 0 } },
+  { "id": 9,  "input": "medicines and some groceries 800", "expected": { "amount": 800, "categories": ["Health", "Groceries"], "daysAgo": 0 } },
+  { "id": 10, "input": "gave 2 friends 300 each for a gift, 600 total", "expected": { "amount": 600, "categories": ["Others"], "daysAgo": 0 } },
+  { "id": 11, "input": "had dinner with friends", "expected": { "shouldFail": true } },
+  { "id": 12, "input": "what is the weather today", "expected": { "shouldFail": true } }
+]
