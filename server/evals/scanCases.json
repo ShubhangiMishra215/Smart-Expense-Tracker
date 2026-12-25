@@ -1,0 +1,8 @@
+[
+  { "id": 1,  "input": "BillWithSubtotal.png", "expected": { "amount": 184, "categories": ["Groceries"], "date": "2026-12-24","dateAssumed":false } },
+  { "id": 2,  "input": "quickbites-blurry.png", "expected": { "amount": 260, "categories": ["Food"], "daysAgo": 0,"dateAssumed":true} },
+  { "id": 3,  "input": "cafe-delight.png", "expected": { "amount": 606, "categories": ["Food"], "date": "2026-12-24","dateAssumed":false } },
+  { "id": 4,  "input": "sharma-handwritten.png", "expected": { "amount": 110, "categories": ["Others"], "daysAgo": 0,"dateAssumed":true } },
+  { "id": 5,  "input": "sticky-note.png", "expected": { "shouldFail": true } },
+  { "id": 6,  "input": "dailymart.png", "expected": { "amount": 120, "categories": ["Groceries"], "daysAgo": 0,"dateAssumed":true} }
+]

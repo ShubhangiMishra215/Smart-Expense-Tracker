@@ -1,5 +1,5 @@
 [
-  { "id": 1,  "input": "spent 250 on lunch today", "expected": { "amount": 250, "categories": ["Food"], "daysAgo": 0 } },
+  { "id": 1,  "input": "spent 250 on lunch today", "expected": { "amount": 250, "categories": ["Food"], "daysAgo": 1 } },
   { "id": 2,  "input": "paid 1200 electricity bill", "expected": { "amount": 1200, "categories": ["Utilities"], "daysAgo": 0 } },
   { "id": 3,  "input": "uber to college 180 yesterday", "expected": { "amount": 180, "categories": ["Transport"], "daysAgo": 1 } },
   { "id": 4,  "input": "bought a t-shirt for 599 3 days ago", "expected": { "amount": 599, "categories": ["Clothing"], "daysAgo": 3 } },

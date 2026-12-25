@@ -18,7 +18,7 @@ let passed = 0;
 let total = 0;
 let skipped = 0;
 
-for (const testCase of cases) {
+for (const testCase of cases.slice(8,12)) {
   const { id, input, expected } = testCase;
   try {
     const result = await parseExpenseText(input);

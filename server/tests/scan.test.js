@@ -144,4 +144,13 @@ describe("POST /api/expenses/scan", () => {
     expect(res.status).toBe(401);
     expect(parseReceipt).not.toHaveBeenCalled();
   });
+
+    it("saves and returns the dateAssumed flag", async () => {
+    parseReceipt.mockResolvedValue({ ...parsed, dateAssumed: true });
+
+    const res = await attachImage(scan());
+
+    expect(res.status).toBe(201);
+    expect(res.body.expense.dateAssumed).toBe(true);
+  });
 });
