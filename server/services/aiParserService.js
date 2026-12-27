@@ -75,7 +75,7 @@ export const parseExpenseText = async (text) => {
     Today's date is ${today}. Resolve "today" and "yesterday" to YYYY-MM-DD.
     Amounts are in INR. Use only these categories: ${CATEGORIES.join(", ")}.
     If there are no expenses, return an empty array.
-
+    If a single amount covers items from different categories, use "Others".
     Text: ${text}`;
 
   let interaction;

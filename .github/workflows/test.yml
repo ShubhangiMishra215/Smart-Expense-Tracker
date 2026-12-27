@@ -13,7 +13,8 @@ jobs:
       run:
         working-directory: server
 
-    env:      
+    env:     
+      TZ: Asia/Kolkata
       JWT_SECRET_KEY: test-secret
       GEMINI_API_KEY: dummy-key
       CLOUDINARY_CLOUD_NAME: dummy

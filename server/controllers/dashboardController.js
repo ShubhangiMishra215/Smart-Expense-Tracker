@@ -1,5 +1,6 @@
 import {
   getExpenseByCategory,
+  getMonthlyOverview,
   getMonthlySummary,
   getTopK,
   getWeeklyComparison,
@@ -97,3 +98,34 @@ export const getMonthlySummaryReport = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getMonthlyOverviewReport = async(req,res,next)=>{
+  try {
+    const {month,year} = req.query;
+    const Month = Number(month);
+    const Year = Number(year);
+    
+    if (
+      !Number.isInteger(Month) ||
+      Month < 1 ||
+      Month > 12 ||
+      !Number.isInteger(Year) ||
+      Year < 2000
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Incorrect or missing values",
+      });
+    }
+
+    const responses = await getMonthlyOverview(req.user.id, Month, Year);
+    return res.status(200).json({
+      success:true,
+      message:"Monthly Overview Report generated",
+      responses
+    })
+
+  } catch (error) {
+    next(error);
+  }
+}

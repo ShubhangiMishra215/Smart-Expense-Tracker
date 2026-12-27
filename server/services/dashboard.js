@@ -123,3 +123,35 @@ export const getMonthlySummary = async (userId, month, year) => {
   const { summary, tips } = await generateSummaryData(data);
   return { summary, tips, data };
 };
+
+export const getMonthlyOverview = async (userId, month, year) => {
+  const startDate = new Date(year, month - 1, 1);
+  const nextStart = new Date(year, month, 1);
+
+  const expenses = await Expense.find({
+    user: userId,
+    date: { $gte: startDate, $lt: nextStart },
+  });
+
+  let total = 0;
+  const count = expenses.length;
+
+  const dayMap = new Map();
+
+  expenses.forEach((element) => {
+    total = total + element.amount;
+    const day = element.date.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    dayMap.set(day, (dayMap.get(day) || 0) + element.amount);
+  });
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  const daily = [];
+
+  for (let i = 1; i <= daysInMonth; i++) {
+    const date = `${year}-${String(month).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
+    daily.push({ date, total: dayMap.get(date) || 0 });
+  }
+  return { month, year, total, count, daily };
+};

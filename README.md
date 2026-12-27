@@ -6,7 +6,7 @@ A full-stack MERN app to track expenses, scan receipts with AI, manage budgets, 
 
 🚀 **[Live Demo](https://smart-expense-tracker-liard-pi.vercel.app)**
 
-*The backend runs on Render's free tier, so the first request may be slow while the server wakes up.*
+_The backend runs on Render's free tier, so the first request may be slow while the server wakes up._
 
 ![Overview](screenshots/overview.png)
 
@@ -23,23 +23,26 @@ A full-stack MERN app to track expenses, scan receipts with AI, manage budgets, 
 ## Screenshots
 
 ### AI Insights
+
 ![AI Insights](screenshots/ai-insights.png)
 
 ### Groups & Splits
+
 ![Groups](screenshots/groups.png)
 
 ### Budgets
+
 ![Budgets](screenshots/budgets.png)
 
 ## Tech Stack
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, Vite, Tailwind CSS, React Router, Axios |
-| Backend | Node.js, Express.js, MongoDB, Mongoose, JWT |
-| AI & Services | Google Gemini, Cloudinary, node-cron |
-| Testing & CI | Jest, Supertest, mongodb-memory-server, GitHub Actions |
-| Deployment | Vercel (frontend), Render (backend) |
+| Layer         | Technologies                                           |
+| ------------- | ------------------------------------------------------ |
+| Frontend      | React, Vite, Tailwind CSS, React Router, Axios         |
+| Backend       | Node.js, Express.js, MongoDB, Mongoose, JWT            |
+| AI & Services | Google Gemini, Cloudinary, node-cron                   |
+| Testing & CI  | Jest, Supertest, mongodb-memory-server, GitHub Actions |
+| Deployment    | Vercel (frontend), Render (backend)                    |
 
 ## Technical Highlights
 
@@ -76,10 +79,10 @@ npm run dev
 
 ## Environment Variables
 
-| File | Variables |
-| --- | --- |
+| File          | Variables                                                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `server/.env` | `MONGODB_URL`, `JWT_SECRET_KEY`, `PORT`, `CLIENT_URL`, `GEMINI_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
-| `client/.env` | `VITE_API_URL` |
+| `client/.env` | `VITE_API_URL`                                                                                                                                  |
 
 ## Tests
 
@@ -88,4 +91,25 @@ cd server
 npm test
 ```
 
-Tests use an in-memory MongoDB, and AI parsing and image uploads are mocked in the route tests.
+## AI Evals
+
+Small eval sets that check the real Gemini outputs against expected results. They are separate from `npm test`, which mocks Gemini.
+
+| Eval             | Cases | What it checks                                                        |
+| ---------------- | ----- | --------------------------------------------------------------------- |
+| Text parsing     | 12    | Expense fields extracted from natural-language input                  |
+| Receipt scanning | 6     | Amount, category, date and `dateAssumed`; rejects a non-receipt image |
+
+The receipt set covers printed, blurry and handwritten receipts, missing dates and a sticky note.
+
+Run from the `server` folder (needs `GEMINI_API_KEY`):
+
+```bash
+node evals/receiptEval.js
+node evals/runParseEval.js
+```
+
+**Latest results** (date: _fill in_)
+
+- Text parsing: \_/12
+- Receipt scanning: \_/6
