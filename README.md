@@ -111,5 +111,5 @@ node evals/runParseEval.js
 
 **Latest results** (date: _fill in_)
 
-- Text parsing: \_/12
-- Receipt scanning: \_/6
+- Text parsing: 12/12
+- Receipt scanning: 6/6
