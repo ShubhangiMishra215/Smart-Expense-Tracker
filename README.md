@@ -109,7 +109,7 @@ node evals/receiptEval.js
 node evals/runParseEval.js
 ```
 
-**Latest results** (date: _fill in_)
+**Latest results** 
 
 - Text parsing: 12/12
 - Receipt scanning: 6/6
