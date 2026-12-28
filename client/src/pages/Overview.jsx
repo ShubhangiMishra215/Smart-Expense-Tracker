@@ -9,6 +9,7 @@ import RecentExpenses from "../components/RecentExpenses";
 import BudgetsCard from "../components/BudgetsCard";
 import WeeklyCard from "../components/WeeklyCard";
 import TopExpensesCard from "../components/TopExpensesCard";
+import MonthlyCard from "../components/MonthlyCard";
 
 const Overview = () => {
   const { user } = useContext(AuthContext);
@@ -29,8 +30,9 @@ const Overview = () => {
       <QuickAdd />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(270px,1fr)] [&>section]:min-w-0">
-        <WeeklyCard />
-        <TopExpensesCard  />        
+        <WeeklyCard />        
+        <TopExpensesCard  />  
+        <MonthlyCard/>      
         <RecentExpenses />
         <BudgetsCard />
         <Category className="lg:col-span-2"/>
