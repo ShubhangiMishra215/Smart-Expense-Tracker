@@ -18,6 +18,7 @@ _The backend runs on Render's free tier, so the first request may be slow while 
 - **Budgets:** Set monthly limits per category and get threshold alerts.
 - **Recurring expenses:** Weekly, monthly and yearly rules with pause and resume.
 - **Group splitting:** Split bills, track balances, record settlements and get suggested payments.
+- **Monthly overview:** This month's total, expense count and a daily spending chart.
 - **Insights:** Category breakdown, top expenses, weekly comparison and AI monthly summaries.
 
 ## Screenshots
@@ -109,7 +110,7 @@ node evals/receiptEval.js
 node evals/runParseEval.js
 ```
 
-**Latest results** 
+**Latest results** (28 December 2026)
 
 - Text parsing: 12/12
 - Receipt scanning: 6/6

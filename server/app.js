@@ -1,16 +1,15 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-
 import expenseRouter from "./routes/expenseRoute.js";
 import userRouter from "./routes/userRoute.js";
 import errorHandler from "./middleware/errorHandler.js";
 import budgetRouter from "./routes/budgetRoute.js";
 import dashboardRouter from "./routes/dashboardRoute.js";
 import recurringRouter from "./routes/recurringExpenseRoute.js";
-
 import scanRouter from "./routes/scanRoute.js";
 import groupRouter from "./routes/groupRoute.js";
+import helmet from "helmet";
 
 const app = express();
 
@@ -27,6 +26,9 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
+app.use(helmet());
+app.set("trust proxy", 1);
+
 app.get("/", (req, res) => {
   res.send("Server is running...");
 });
@@ -36,8 +38,6 @@ app.get("/health", (req, res) => {
     status: "ok",
   });
 });
-
-app.set("trust proxy", 1);
 
 app.use("/api/expenses/scan", scanRouter);
 app.use("/api/expenses", expenseRouter);
