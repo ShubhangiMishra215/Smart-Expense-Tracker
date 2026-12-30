@@ -34,12 +34,9 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-    ip: req.ip,
-    forwarded: req.headers["x-forwarded-for"],
-  });
+  res.json({ status: "ok" });
 });
+
 app.use("/api/expenses/scan", scanRouter);
 app.use("/api/expenses", expenseRouter);
 app.use("/api/auth", userRouter);
