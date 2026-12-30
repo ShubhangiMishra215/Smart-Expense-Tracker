@@ -34,9 +34,7 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-  });
+  res.json({ status: "ok", ip: req.ip });
 });
 
 app.use("/api/expenses/scan", scanRouter);
