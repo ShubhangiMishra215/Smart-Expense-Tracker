@@ -27,7 +27,7 @@ app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.use(helmet());
-app.set("trust proxy", 1);
+app.set("trust proxy", 3);
 
 app.get("/", (req, res) => {
   res.send("Server is running...");
