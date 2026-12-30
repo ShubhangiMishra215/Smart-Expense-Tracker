@@ -22,3 +22,20 @@ export const aiDailyLimiter = rateLimit({
         next(new AppError("Daily AI limit reached. Try again tomorrow.",429));
     }
 })
+
+export const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,      
+  limit: 10,                     
+  skipSuccessfulRequests: true,  
+  skip: () => process.env.NODE_ENV === "test", 
+  handler: (req, res, next) =>
+    next(new AppError("Too many login attempts, try again later", 429)),
+});
+
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,      // 1 hour
+  limit: 5,                      // successes count too, to stop spam accounts
+  skip: () => process.env.NODE_ENV === "test",
+  handler: (req, res, next) =>
+    next(new AppError("Too many accounts created, try again later", 429)),
+});

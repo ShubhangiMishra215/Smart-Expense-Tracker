@@ -37,6 +37,8 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.set("trust proxy", 1);
+
 app.use("/api/expenses/scan", scanRouter);
 app.use("/api/expenses", expenseRouter);
 app.use("/api/auth", userRouter);

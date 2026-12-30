@@ -24,6 +24,7 @@ export const loginUser = async (req, res, next) => {
     const { email, password } = req.body;
     const user = await loginService({ email, password });
     const token = generateToken(user._id);
+    console.log(req.ip);
     return res.status(200).json({
       success: true,
       message: "User logged in successfully",
