@@ -14,6 +14,9 @@ import MonthlyCard from "../components/MonthlyCard";
 const Overview = () => {
   const { user } = useContext(AuthContext);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const refresh = () => setRefreshKey((k) => k + 1);
 
   return (
     <>
@@ -26,16 +29,23 @@ const Overview = () => {
         </button>
       </PageHeader>
 
-      <AddExpenseModal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} />
-      <QuickAdd />
+      <AddExpenseModal
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onSaved={refresh}
+      />
+      <QuickAdd onChange={refresh} />
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(270px,1fr)] [&>section]:min-w-0">
-        <WeeklyCard />        
-        <TopExpensesCard  />  
-        <MonthlyCard/>      
+      <div
+        key={refreshKey}
+        className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(270px,1fr)] [&>section]:min-w-0"
+      >
+        <WeeklyCard />
+        <TopExpensesCard />
+        <MonthlyCard />
         <RecentExpenses />
         <BudgetsCard />
-        <Category className="lg:col-span-2"/>
+        <Category className="lg:col-span-2" />
       </div>
     </>
   );
