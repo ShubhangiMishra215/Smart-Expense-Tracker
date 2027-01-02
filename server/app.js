@@ -10,8 +10,12 @@ import recurringRouter from "./routes/recurringExpenseRoute.js";
 import scanRouter from "./routes/scanRoute.js";
 import groupRouter from "./routes/groupRoute.js";
 import helmet from "helmet";
+import morgan from "morgan";
 
 const app = express();
+if (process.env.NODE_ENV !== "test") {
+  app.use(morgan("tiny"));
+}
 
 const isProd = process.env.NODE_ENV === "production";
 
